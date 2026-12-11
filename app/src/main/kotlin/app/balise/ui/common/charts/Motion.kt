@@ -51,12 +51,3 @@ fun Modifier.riseIn(delayMs: Int = 0, durationMs: Int = 450): Modifier {
         translationY = (1f - p) * 10.dp.toPx()
     }
 }
-
-private val PulseSpec: InfiniteRepeatableSpec<Float> = infiniteRepeatable(tween(1400, easing = LinearOutSlowInEasing), RepeatMode.Restart)
-
-/** Pulse ring progress 0 to 1 that repeats; a constant 0 with reduced motion. */
-@Composable
-fun rememberPulse(): State<Float> {
-    if (rememberReducedMotion()) return remember { mutableFloatStateOf(0f) }
-    return rememberInfiniteTransition(label = "pulse").animateFloat(0f, 1f, PulseSpec, label = "pulse")
-}

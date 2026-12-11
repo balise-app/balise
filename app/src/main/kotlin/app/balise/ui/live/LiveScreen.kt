@@ -72,7 +72,6 @@ import app.balise.core.ui.Tile
 import app.balise.core.ui.color
 import app.balise.ui.common.charts.AltitudeChart
 import app.balise.ui.common.charts.Sparkline
-import app.balise.ui.common.charts.rememberPulse
 import app.balise.ui.day.Fmt
 import app.balise.ui.day.number
 import java.time.ZoneId
@@ -270,16 +269,11 @@ private fun RecChip(startedAtMs: Long?, saved: Boolean, savedMs: Long?, nowMs: (
         while (!saved && startedAtMs != null) { now = nowMs(); delay(1_000 - now % 1_000) }
     }
     val elapsed = if (saved) savedMs ?: 0L else startedAtMs?.let { now - it } ?: 0L
-    val pulse = rememberPulse()
     Row(
         modifier.height(28.dp).background(Color.White.copy(alpha = 0.16f), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Spacer(Modifier.size(8.dp).drawBehind {
-            val p = if (saved) 0f else pulse.value
-            if (p > 0f) drawCircle(Color.White.copy(alpha = 0.7f * (1 - p)), radius = size.minDimension / 2 * (1 + 1.8f * p))
-            drawCircle(Color.White)
-        })
+        Spacer(Modifier.size(8.dp).background(Color.White, CircleShape))
         Text((if (saved) "SAVED " else "REC ") + Fmt.clock(elapsed), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, letterSpacing = 0.5.sp, color = Color.White)
     }
 }

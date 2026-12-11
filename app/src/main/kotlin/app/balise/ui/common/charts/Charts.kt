@@ -62,7 +62,6 @@ fun Sparkline(values: List<Double>, modifier: Modifier = Modifier, color: Color 
 @Composable
 fun AltitudeChart(points: List<Pair<Long, Double>>, live: Boolean, modifier: Modifier = Modifier, color: Color = Balise.Blue, dotColor: Color = Balise.Red) {
     val progress by rememberEntrance(1600)
-    val pulse = rememberPulse()
     Spacer(
         modifier.semantics { contentDescription = "Altitude today: up on lifts, down on runs" }.drawWithCache {
             val line = Path(); val area = Path()
@@ -89,8 +88,6 @@ fun AltitudeChart(points: List<Pair<Long, Double>>, live: Boolean, modifier: Mod
                     drawPath(line, color, style = stroke)
                 }
                 if (live && points.isNotEmpty()) {
-                    val p = pulse.value
-                    if (p > 0f) drawCircle(dotColor.copy(alpha = 0.7f * (1 - p)), r * (1 + 1.8f * p), end)
                     drawCircle(Color.White, r + 2.dp.toPx(), end)
                     drawCircle(dotColor, r, end)
                 }

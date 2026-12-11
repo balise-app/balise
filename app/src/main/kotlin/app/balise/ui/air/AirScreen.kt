@@ -49,7 +49,6 @@ import app.balise.core.ui.SegmentOption
 import app.balise.core.ui.Segmented
 import app.balise.core.ui.Sym
 import app.balise.ui.common.charts.JumpBars
-import app.balise.ui.common.charts.rememberPulse
 import app.balise.ui.day.Fmt
 
 private val PeriodOptions = AirPeriod.entries.map { SegmentOption(it.label) }
@@ -103,7 +102,6 @@ private val HeroShape = RoundedCornerShape(28.dp)
 
 @Composable
 private fun Hero(state: AirUi, u: Units) {
-    val pulse = rememberPulse()
     Row(
         Modifier.fillMaxWidth().shadow(12.dp, HeroShape, spotColor = Balise.Ink).background(Balise.Ink, HeroShape).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -118,10 +116,7 @@ private fun Hero(state: AirUi, u: Units) {
             Text(state.best?.let { listOf("About ${Fmt.height(it.jump.heightM, u)} ${Fmt.altUnit(u)} high", state.heroSub).filter(String::isNotEmpty).joinToString(", ") } ?: state.heroSub, style = BaliseType.Body.copy(fontSize = 13.sp), color = Color.White.copy(alpha = 0.85f))
         }
         Box(
-            Modifier.size(76.dp).background(Color.White.copy(alpha = 0.1f), CircleShape).drawBehind {
-                val p = pulse.value
-                drawCircle(Color.White.copy(alpha = 0.35f * (1 - p)), radius = size.minDimension / 2 * (1 + 0.6f * p), style = Stroke(2.dp.toPx()))
-            },
+            Modifier.size(76.dp).background(Color.White.copy(alpha = 0.1f), CircleShape),
             contentAlignment = Alignment.Center,
         ) { BaliseIcon(Sym.FlightTakeoff, size = 40.dp, tint = Color.White) }
     }

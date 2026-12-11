@@ -156,9 +156,7 @@ private fun SketchMap(pins: List<MapPin>, selectedId: String?, onPin: (String) -
 /** Pins centred on their projected point. Placement reads [moved], so map pans re-place pins without recomposing. */
 @Composable
 private fun BoxScope.Pins(pins: List<MapPin>, selectedId: String?, onPin: (String) -> Unit, moved: State<Int>?, project: (LatLon, Int, Int) -> IntOffset?) {
-    val reduced = rememberReducedMotion()
-    val pulse = if (reduced) null else rememberInfiniteTransition(label = "pulse").animateFloat(0f, 1f, infiniteRepeatable(tween(2000, easing = LinearEasing)), label = "p")
-    pins.forEachIndexed { i, pin ->
+    pins.forEach { pin ->
         val color = Color(pin.colorArgb)
         val shape = RoundedCornerShape(22.dp)
         Box(
@@ -174,12 +172,6 @@ private fun BoxScope.Pins(pins: List<MapPin>, selectedId: String?, onPin: (Strin
                 .widthIn(min = 44.dp).height(44.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (pulse != null) Box(
-                Modifier.matchParentSize().graphicsLayer {
-                    val p = (pulse.value + i * 0.25f) % 1f // the mockup staggers pins by 0.5 s of a 2 s pulse
-                    scaleX = 1f + 1.8f * p; scaleY = scaleX; alpha = 0.7f * (1f - p)
-                }.border(2.dp, color, shape),
-            )
             Box(
                 Modifier.matchParentSize().shadow(4.dp, shape).background(color, shape)
                     .border(3.dp, if (pin.id == selectedId) Balise.LiftBright else Color.White, shape)
