@@ -26,6 +26,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.io.File
@@ -35,7 +37,8 @@ class AppGraph(val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val http by lazy { baliseHttpClient() }
 
-    val days by lazy { RoomDayRepository(BaliseDb.build(context)) }
+    private val db by lazy { BaliseDb.build(context) }
+    val days by lazy { RoomDayRepository(db) }
     val settings by lazy { SharedPrefsSettingsRepository(context) }
     val snow by lazy { OpenMeteoSnowRepository(http) }
     val elevation by lazy { OpenMeteoElevationRepository(http) }
@@ -67,6 +70,22 @@ class AppGraph(val context: Context) {
     suspend fun lastPosition(): LatLon? = try {
         LocationServices.getFusedLocationProviderClient(context).lastLocation.await()?.let { LatLon(it.latitude, it.longitude) }
     } catch (_: SecurityException) { null }
+
+    /**
+     * Settings → Delete all my data: live position, Firebase account and its documents, then every local table.
+     * Returns the account error, if any; local data is wiped either way.
+     */
+    suspend fun deleteAll(): Throwable? {
+        recorder.stop()
+        sharingToday.value = false
+        val signedIn = runCatching { auth.account.first() }.getOrNull() != null
+        val accountError = if (signedIn) {
+            runCatching { live.stopSharing() }
+            auth.deleteAccount().exceptionOrNull()
+        } else null
+        withContext(Dispatchers.IO) { db.clearAllTables() }
+        return accountError
+    }
 
     init {
         scope.launch {

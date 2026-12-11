@@ -3,6 +3,7 @@ package app.balise
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -173,6 +174,14 @@ private fun BaliseNav(graph: AppGraph, activity: ComponentActivity, onboarded: B
                         onFixPermissions = permissions::openAppSettings,
                         onOpenFriends = { nav.openTab(Tab.Crew) },
                         onExport = { exportLatestGpx() },
+                        onDeleteAll = {
+                            scope.launch {
+                                val err = graph.deleteAll()
+                                // Firebase refuses to delete an account after a stale sign-in: the user signs in again and retries.
+                                val msg = if (err == null) "All data deleted" else "Phone data deleted. Sign in again to delete your account."
+                                Toast.makeText(activity, msg, Toast.LENGTH_LONG).show()
+                            }
+                        },
                         onOpenPrivacy = { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))) },
                         onSignOut = {
                             // Live position must go before the account does.

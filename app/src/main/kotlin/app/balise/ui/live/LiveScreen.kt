@@ -107,7 +107,8 @@ fun LiveScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Header(live.today?.resortName, state.sport, onSport, onOpenSettings)
-        if (live.phase == Phase.Idle) {
+        // Idle with a start time is a recording day standing still (queue, lunch): keep the hero and Stop.
+        if (live.phase == Phase.Idle && live.startedAtMs == null) {
             IdleHero(state.sport)
             PrimaryButton(if (state.sport == Sport.Ski) "Start skiing" else "Start riding", onStart, Modifier.heightIn(min = 72.dp), glyph = Sym.PlayArrow)
             if (!live.hasBarometer) NoBarometerNote()
@@ -213,6 +214,10 @@ private fun HeroIdentity(live: LiveState) {
                 Box(Modifier.size(72.dp).background(white.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) { BaliseIcon(Sym.CheckCircle, size = 40.dp, tint = white, filled = true) }
                 val t = live.today
                 HeroText("DAY SAVED", if (t == null) "Day saved" else "${t.runs} runs, ${Fmt.int(t.verticalM)} m", "Find it in the Day tab")
+            }
+            live.phase == Phase.Idle -> {
+                Box(Modifier.size(72.dp).background(white.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) { BaliseIcon(Sym.RadioButtonChecked, size = 40.dp, tint = white) }
+                HeroText("RECORDING", if (live.runNumber == 0) "Waiting for the first lift" else "Standing still", "Runs and lifts split on their own")
             }
             live.phase == Phase.Lift -> {
                 Box(Modifier.size(72.dp).background(white.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) { BaliseIcon(Sym.GondolaLift, size = 40.dp, tint = Balise.LiftBright) }

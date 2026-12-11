@@ -15,7 +15,7 @@ ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 dependencies {
     api(project(":core:detection"))
-    implementation(libs.room.runtime)
+    api(libs.room.runtime) // app wipes the DB on "Delete all my data"
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.coroutines.android)
