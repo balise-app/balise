@@ -17,6 +17,7 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.coroutines.play.services)
     implementation(libs.coroutines.android)
+    implementation(libs.core.ktx) // FileProvider for the share image
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
 }
