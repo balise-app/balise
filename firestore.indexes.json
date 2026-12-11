@@ -4,39 +4,68 @@
       "collectionGroup": "days",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "resortId", "order": "ASCENDING" },
-        { "fieldPath": "epochDay", "order": "ASCENDING" },
-        { "fieldPath": "clean", "order": "ASCENDING" },
-        { "fieldPath": "vertical", "order": "DESCENDING" }
+        {
+          "fieldPath": "resortId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "epochDay",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "clean",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "vertical",
+          "order": "DESCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "days",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "resortId", "order": "ASCENDING" },
-        { "fieldPath": "epochDay", "order": "ASCENDING" },
-        { "fieldPath": "clean", "order": "ASCENDING" },
-        { "fieldPath": "topSpeed", "order": "DESCENDING" }
+        {
+          "fieldPath": "resortId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "epochDay",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "clean",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "topSpeed",
+          "order": "DESCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "days",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "resortId", "order": "ASCENDING" },
-        { "fieldPath": "epochDay", "order": "ASCENDING" },
-        { "fieldPath": "clean", "order": "ASCENDING" },
-        { "fieldPath": "bestAir", "order": "DESCENDING" }
+        {
+          "fieldPath": "resortId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "epochDay",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "clean",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "bestAir",
+          "order": "DESCENDING"
+        }
       ]
     }
   ],
-  "fieldOverrides": [
-    {
-      "collectionGroup": "live",
-      "fieldPath": "expiresAt",
-      "ttl": true,
-      "indexes": []
-    }
-  ]
+  "fieldOverrides": []
 }
