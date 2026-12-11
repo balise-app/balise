@@ -155,12 +155,12 @@ fun OnboardingScreen(
         }
 
         when (step) {
-            0 -> PrimaryButton("Get started", actions.onNext)
-            1 -> if (state.account != null) PrimaryButton("Continue", actions.onNext) else Box(
+            0 -> PrimaryButton("Get started", actions.onNext, trailingGlyph = Sym.ArrowForward)
+            1 -> if (state.account != null) PrimaryButton("Continue", actions.onNext, trailingGlyph = Sym.ArrowForward) else Box(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = actions.onNext),
                 contentAlignment = Alignment.Center,
             ) { Text("Skip for now", color = Balise.Ink, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
-            2 -> PrimaryButton("Continue", actions.onNext)
+            2 -> PrimaryButton("Continue", actions.onNext, trailingGlyph = Sym.ArrowForward)
             else -> PrimaryButton("Start riding", actions.onDone, glyph = Sym.PlayArrow)
         }
     }

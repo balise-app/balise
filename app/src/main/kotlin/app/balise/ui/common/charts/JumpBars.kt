@@ -1,5 +1,7 @@
 package app.balise.ui.common.charts
 
+import app.balise.ui.day.LocalUnits
+import app.balise.ui.day.Fmt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +46,8 @@ private fun JumpBarRow(jump: Jump, fraction: Float, delayMs: Int) {
     val grow by rememberEntrance(700, delayMs)
     val c = jump.difficulty.color()
     val t = "%.2f".format(Locale.US, jump.airtimeS)
-    val h = "~" + "%.1f".format(Locale.US, jump.heightM) + " m"
+    val u = LocalUnits.current
+    val h = "~${Fmt.height(jump.heightM, u)} ${Fmt.altUnit(u)}"
     Row(
         Modifier.height(31.dp).clearAndSetSemantics { contentDescription = "$t seconds, about ${h.drop(1)} high" },
         verticalAlignment = Alignment.CenterVertically,

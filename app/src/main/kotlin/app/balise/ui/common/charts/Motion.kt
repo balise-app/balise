@@ -15,7 +15,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
 /** True when the user turned animations off (Settings > Accessibility > Remove animations sets the scale to 0). */
 @Composable
@@ -36,6 +39,17 @@ fun rememberEntrance(durationMs: Int = 1200, delayMs: Int = 0): State<Float> {
         if (reduced) anim.snapTo(1f) else anim.animateTo(1f, tween(durationMs, delayMs, FastOutSlowInEasing))
     }
     return anim.asState()
+}
+
+/** The mockup's "rise": fade in while sliding up 10 dp, once. Static with reduced motion. */
+@Composable
+fun Modifier.riseIn(delayMs: Int = 0, durationMs: Int = 450): Modifier {
+    val progress = rememberEntrance(durationMs, delayMs)
+    return graphicsLayer {
+        val p = progress.value
+        alpha = p
+        translationY = (1f - p) * 10.dp.toPx()
+    }
 }
 
 private val PulseSpec: InfiniteRepeatableSpec<Float> = infiniteRepeatable(tween(1400, easing = LinearOutSlowInEasing), RepeatMode.Restart)

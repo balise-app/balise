@@ -49,8 +49,8 @@ class AirScreenTest {
     @Test fun todayCopyMatchesMockup() {
         val ui = airUi(listOf(Fakes.dayDetail), AirPeriod.Today)
         assertEquals("9 JUMPS, 4.1 S IN THE AIR", ui.listCap)
-        // Fakes time jumps every 20 min from 09:32, so the place comes from whichever run covers that time
-        assertEquals(true, ui.heroSub.startsWith("About 1.1 m high, "))
+        // The 0.94 s jump is in the off-piste run, so the hero names the bowl, not a piste
+        assertEquals("east bowl", ui.heroSub)
         assertNull(airUi(emptyList(), AirPeriod.Today).best)
     }
 }

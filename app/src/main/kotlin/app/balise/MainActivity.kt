@@ -1,5 +1,7 @@
 package app.balise
 
+import app.balise.ui.day.LocalUnits
+import androidx.compose.runtime.CompositionLocalProvider
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -107,7 +109,8 @@ private fun BaliseNav(graph: AppGraph, activity: ComponentActivity, onboarded: B
         restoreState = true
     }
 
-    Scaffold(
+    val units by graph.settings.settings.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalUnits provides units.units) { Scaffold(
         containerColor = Balise.Ground,
         bottomBar = { activeTab?.let { BottomNav(active = it, onSelect = { t -> nav.openTab(t) }) } },
     ) { pad: PaddingValues ->
@@ -192,5 +195,5 @@ private fun BaliseNav(graph: AppGraph, activity: ComponentActivity, onboarded: B
                 )
             }
         }
-    }
+    } }
 }

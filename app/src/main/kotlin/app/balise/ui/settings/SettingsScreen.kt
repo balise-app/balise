@@ -1,5 +1,6 @@
 package app.balise.ui.settings
 
+import app.balise.core.ui.scrollingScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -76,7 +77,8 @@ data class SettingsActions(
     val onAccount: () -> Unit = {},
     val onFixPermissions: () -> Unit = {},
     val onOpenFriends: () -> Unit = {},
-    val onManageOffline: () -> Unit = {},
+    /** Null hides the Manage button: nothing to manage until the piste cache can be cleared. */
+    val onManageOffline: (() -> Unit)? = null,
     val onExport: () -> Unit = {},
     val onDeleteAll: () -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
@@ -96,8 +98,7 @@ fun SettingsScreen(
     val s = state.settings
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     Column(
-        modifier.fillMaxSize().background(Balise.Ground).verticalScroll(rememberScrollState())
-            .padding(contentPadding).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
+        modifier.scrollingScreen(contentPadding, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -159,8 +160,8 @@ fun SettingsScreen(
 
         Group("Data") {
             SRow(Sym.DownloadForOffline, Balise.TintBlue, Balise.Blue, "Offline pistes",
-                if (state.offlineAreas.isEmpty()) "Saved when you press Start" else "Saved for ${state.offlineAreas.joinToString(", ")}") {
-                SmallButton("Manage", actions.onManageOffline, Balise.Ground, Balise.Ink)
+                if (state.offlineAreas.isEmpty()) "Saved when you press Start" else "Saved for ${state.offlineAreas.joinToString(", ") { offlineAreaLabel(it) }}") {
+                actions.onManageOffline?.let { SmallButton("Manage", it, Balise.Ground, Balise.Ink) }
             }
             SRow(Sym.IosShare, Balise.TintBlue, Balise.Blue, "Export all days", "GPX files, for Strava and other apps", onClick = actions.onExport) { Chevron() }
             SRow(Sym.Delete, Balise.TintRed, Balise.Danger, "Delete all my data", "Tracks on this phone and your account", last = true, titleColor = Balise.Danger,
@@ -196,6 +197,10 @@ fun SettingsScreen(
         containerColor = Color.White,
     )
 }
+
+/** Resort names pass through; an unnamed area arrives as bare coordinates ("45.9, 7.6"). */
+internal fun offlineAreaLabel(area: String): String =
+    if (Regex("-?[\\d.]+, -?[\\d.]+").matches(area)) "the area near $area" else area.replace(" · ", ", ")
 
 internal fun friendsLine(friends: Int, requests: Int): String {
     val f = if (friends == 1) "1 friend" else "$friends friends"

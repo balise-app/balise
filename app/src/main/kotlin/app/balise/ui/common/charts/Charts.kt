@@ -1,5 +1,7 @@
 package app.balise.ui.common.charts
 
+import app.balise.ui.day.LocalUnits
+import app.balise.ui.day.Fmt
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +43,14 @@ fun Sparkline(values: List<Double>, modifier: Modifier = Modifier, color: Color 
             val span = (values.size - 1).coerceAtLeast(1)
             buildPaths(values.size, size.height, line, Path(), { it * size.width / span }, { (size.height - w - (values[it] / top) * (size.height - 2 * w)).toFloat() })
             val stroke = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            onDrawBehind { clipRect(right = size.width * progress) { drawPath(line, color, style = stroke) } }
+            // Standing still: a faint centred baseline, not a heavy bar on the floor of the chart.
+            val flat = values.distinct().size <= 1
+            onDrawBehind {
+                clipRect(right = size.width * progress) {
+                    if (flat) drawLine(color.copy(alpha = color.alpha * 0.45f), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2.dp.toPx(), StrokeCap.Round)
+                    else drawPath(line, color, style = stroke)
+                }
+            }
         },
     )
 }
@@ -96,8 +105,9 @@ fun AltitudeChart(points: List<Pair<Long, Double>>, live: Boolean, modifier: Mod
 @Composable
 fun SpeedChart(points: List<Pair<Double, Double>>, modifier: Modifier = Modifier, color: Color = Balise.Red) {
     val progress by rememberEntrance(1400, delayMs = 300)
+    val u = LocalUnits.current
     Spacer(
-        modifier.semantics { contentDescription = "Speed along the run, top ${points.maxOfOrNull { it.second }?.toInt() ?: 0} km/h" }.drawWithCache {
+        modifier.semantics { contentDescription = "Speed along the run, top ${Fmt.speed(points.maxOfOrNull { it.second } ?: 0.0, u)} ${Fmt.speedUnit(u)}" }.drawWithCache {
             val line = Path(); val area = Path()
             val pad = 8.dp.toPx()
             val dMax = (points.lastOrNull()?.first ?: 0.0).coerceAtLeast(0.001)

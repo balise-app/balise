@@ -1,5 +1,8 @@
 package app.balise.ui.day
 
+import app.balise.core.ui.scrollingScreen
+import app.balise.ui.common.charts.riseIn
+import app.balise.core.model.Units
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -71,47 +74,52 @@ fun DayScreen(
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
     val detail = state.detail
+    val u = LocalUnits.current
     Column(
-        modifier.fillMaxSize().background(Balise.Ground).verticalScroll(rememberScrollState())
-            .padding(contentPadding).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp),
+        modifier.scrollingScreen(contentPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (state.days.size > 1) DayChips(state.days, detail?.summary?.dayId, onSelectDay)
+        if (state.days.size > 1) DayChips(state.days, detail?.summary?.dayId, onSelectDay, Modifier.riseIn())
         if (detail == null) {
             if (!state.loading) EmptyDay()
             return@Column
         }
         val s = detail.summary
-        Title(s, onTogglePowder)
-        StatsCard(s)
-        Timeline(detail, zone) { onOpenRun(s.dayId, it) }
-        PrimaryButton("Share day image", { onShare(s.dayId) }, Modifier.heightIn(min = 52.dp), glyph = Sym.IosShare)
+        Title(s, u, onTogglePowder, Modifier.riseIn(50))
+        StatsCard(s, u, Modifier.riseIn(100))
+        Timeline(detail, zone, u, Modifier.riseIn(150)) { onOpenRun(s.dayId, it) }
+        PrimaryButton("Share day image", { onShare(s.dayId) }, Modifier.heightIn(min = 52.dp).riseIn(250), glyph = Sym.IosShare)
     }
 }
 
 @Composable
-private fun DayChips(days: List<DaySummary>, selected: Long?, onSelect: (Long) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun DayChips(days: List<DaySummary>, selected: Long?, onSelect: (Long) -> Unit, modifier: Modifier = Modifier) {
+    // Two days on one date (a restart after Stop) would read the same: number them, earliest first.
+    val labels = days.associate { d ->
+        val same = days.filter { it.dateEpochDay == d.dateEpochDay }.sortedBy { it.dayId }
+        d.dayId to Fmt.dayCaption(d.dateEpochDay) + if (same.size > 1) " #${same.indexOf(d) + 1}" else ""
+    }
+    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(days, key = { it.dayId }, contentType = { "day" }) { d ->
             val on = d.dayId == selected
             Row(
                 Modifier.heightIn(min = 44.dp).shadow(1.dp, RoundedCornerShape(22.dp)).background(if (on) Balise.Ink else Color.White, RoundedCornerShape(22.dp))
                     .selectable(on, role = Role.Tab) { onSelect(d.dayId) }.padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-            ) { Text(Fmt.dayCaption(d.dateEpochDay), color = if (on) Color.White else Balise.Ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+            ) { Text(labels.getValue(d.dayId), color = if (on) Color.White else Balise.Ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
         }
     }
 }
 
 @Composable
-private fun Title(s: DaySummary, onTogglePowder: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun Title(s: DaySummary, u: Units, onTogglePowder: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 BaliseIcon(if (s.sport == Sport.Ski) Sym.DownhillSkiing else Sym.Snowboarding, size = 16.dp, tint = Balise.Muted)
                 Text(listOfNotNull(Fmt.dayCaption(s.dateEpochDay), s.resortName).joinToString(", ").uppercase(), style = BaliseType.Cap, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text("${s.runs} runs, ${Fmt.int(s.verticalM)} m", style = BaliseType.num(34, FontWeight.ExtraBold).copy(lineHeight = 34.sp), color = Balise.Ink, maxLines = 1, modifier = Modifier.semantics { heading() })
+            Text("${Fmt.count(s.runs, "run")}, ${Fmt.alt(s.verticalM, u)} ${Fmt.altUnit(u)}", style = BaliseType.num(34, FontWeight.ExtraBold).copy(lineHeight = 34.sp), color = Balise.Ink, maxLines = 1, modifier = Modifier.semantics { heading() })
         }
         PowderToggle(s.powder, onTogglePowder)
     }
@@ -132,11 +140,11 @@ private fun PowderToggle(on: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun StatsCard(s: DaySummary) {
-    BaliseCard(Modifier.fillMaxWidth(), PaddingValues(horizontal = 6.dp, vertical = 12.dp)) {
+private fun StatsCard(s: DaySummary, u: Units, modifier: Modifier = Modifier) {
+    BaliseCard(modifier.fillMaxWidth(), PaddingValues(horizontal = 6.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth()) {
-            Stat(Sym.Speed, Fmt.int(s.topSpeedKmh), "km/h top")
-            Stat(Sym.Route, Fmt.oneDecimal(s.distanceDownhillM / 1000), "km downhill")
+            Stat(Sym.Speed, Fmt.speed(s.topSpeedKmh, u), "${Fmt.speedUnit(u)} top")
+            Stat(Sym.Route, Fmt.dist(s.distanceDownhillM / 1000, u), "${Fmt.distUnit(u)} downhill")
             Stat(Sym.FlightTakeoff, s.jumps.toString(), "jumps")
             Stat(Sym.Schedule, Fmt.hoursMinutes(s.onHillMs), "h on the hill")
         }
@@ -153,31 +161,31 @@ private fun androidx.compose.foundation.layout.RowScope.Stat(glyph: String, valu
 }
 
 @Composable
-private fun Timeline(detail: DayDetail, zone: ZoneId, onOpenRun: (Int) -> Unit) {
-    BaliseCard(Modifier.fillMaxWidth(), PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+private fun Timeline(detail: DayDetail, zone: ZoneId, u: Units, modifier: Modifier = Modifier, onOpenRun: (Int) -> Unit) {
+    BaliseCard(modifier.fillMaxWidth(), PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
         var runIndex = 0
-        for (seg in detail.segments) when (seg) {
+        for ((n, seg) in detail.segments.withIndex()) when (seg) {
             is RunSegment -> {
                 val i = runIndex++
                 val jumps = detail.jumps.count { it.timeMs in seg.startMs..seg.endMs }
-                RunRow(seg, jumps, zone) { onOpenRun(i) }
+                RunRow(seg, jumps, zone, u, Modifier.riseIn(150 + n * 40, 400)) { onOpenRun(i) }
             }
-            is LiftSegment -> LiftRow(seg)
+            is LiftSegment -> LiftRow(seg, Modifier.riseIn(150 + n * 40, 400))
         }
     }
 }
 
 @Composable
-private fun RunRow(run: RunSegment, jumps: Int, zone: ZoneId, onClick: () -> Unit) {
+private fun RunRow(run: RunSegment, jumps: Int, zone: ZoneId, u: Units, modifier: Modifier, onClick: () -> Unit) {
     val d = run.piste.difficulty
     val meta = listOfNotNull(
         Fmt.difficultyName(d).takeIf { d != Difficulty.OffPiste },
         Fmt.time(run.startMs, zone),
         "${Fmt.minutes(run.endMs - run.startMs)} min",
-        if (jumps > 0) "$jumps ${if (jumps == 1) "jump" else "jumps"}" else "${Fmt.int(run.topSpeedKmh)} km/h",
+        if (jumps > 0) Fmt.count(jumps, "jump") else "${Fmt.speed(run.topSpeedKmh, u)} ${Fmt.speedUnit(u)}",
     ).joinToString(", ")
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 54.dp).clickable(role = Role.Button, onClick = onClick),
+        modifier.fillMaxWidth().heightIn(min = 54.dp).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PisteDisc(d, run.piste.number())
@@ -185,14 +193,14 @@ private fun RunRow(run: RunSegment, jumps: Int, zone: ZoneId, onClick: () -> Uni
             Text(run.piste.label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Balise.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(meta, style = BaliseType.Small)
         }
-        Text(Fmt.drop(run.verticalM), style = BaliseType.num(19, FontWeight.ExtraBold), color = Balise.Ink)
+        Text(Fmt.drop(run.verticalM, u), style = BaliseType.num(19, FontWeight.ExtraBold), color = Balise.Ink)
         BaliseIcon(Sym.ChevronRight, size = 20.dp, tint = Balise.Muted)
     }
 }
 
 @Composable
-private fun LiftRow(lift: LiftSegment) {
-    Row(Modifier.height(26.dp).padding(start = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun LiftRow(lift: LiftSegment, modifier: Modifier) {
+    Row(modifier.height(26.dp).padding(start = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         BaliseIcon(Sym.GondolaLift, size = 20.dp, tint = Balise.Lift)
         Text("${lift.name ?: "Lift"}, ${Fmt.minutes(lift.endMs - lift.startMs)} min", style = BaliseType.Small)
     }

@@ -38,10 +38,13 @@ object Fakes {
         run(12, 10, 6, 58.0, 2370.0, 570.0, piste("Piste 8", Difficulty.Blue)),
     )
 
-    val jumps = listOf(
-        0.94 to Difficulty.OffPiste, 0.62 to Difficulty.Red, 0.55 to Difficulty.OffPiste, 0.48 to Difficulty.Red,
-        0.41 to Difficulty.OffPiste, 0.33 to Difficulty.Blue, 0.29 to Difficulty.OffPiste, 0.26 to Difficulty.Blue, 0.22 to Difficulty.Blue,
-    ).mapIndexed { i, (s, d) -> Jump(t(9, 32 + i * 20), s, 9.81 * s * s / 8, here, d, baroConfirmed = true) }
+    /** Each jump lands inside the run of its own colour: red on Piste 12, off-piste in the east bowl, blue on Piste 8. */
+    private val jumpSpec = listOf(
+        Triple(0.94, Difficulty.OffPiste, t(10, 41)), Triple(0.62, Difficulty.Red, t(9, 33)), Triple(0.55, Difficulty.OffPiste, t(10, 42)),
+        Triple(0.48, Difficulty.Red, t(10, 3)), Triple(0.41, Difficulty.OffPiste, t(10, 43)), Triple(0.33, Difficulty.Blue, t(12, 11)),
+        Triple(0.29, Difficulty.OffPiste, t(10, 44)), Triple(0.26, Difficulty.Blue, t(12, 12)), Triple(0.22, Difficulty.Blue, t(12, 13)),
+    )
+    val jumps = jumpSpec.map { (s, d, at) -> Jump(at, s, 9.81 * s * s / 8, here, d, baroConfirmed = true) }
 
     val altitude: List<Pair<Long, Double>> = (0..44).map { i -> t(9, 0) + i * 5 * 60_000L to if (i % 6 < 3) 1700.0 + i % 6 * 230 else 2400.0 - (i % 6 - 3) * 230 }
 
