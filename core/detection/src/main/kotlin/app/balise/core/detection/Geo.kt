@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 internal const val EARTH_RADIUS_M = 6_371_000.0
 internal const val G = 9.81
 
-internal fun haversineM(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+fun haversineM(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
     val dLat = Math.toRadians(lat2 - lat1)
     val dLon = Math.toRadians(lon2 - lon1)
     val a = sin(dLat / 2).let { it * it } +

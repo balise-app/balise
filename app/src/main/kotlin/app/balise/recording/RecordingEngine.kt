@@ -1,5 +1,6 @@
 package app.balise.recording
 
+import app.balise.core.detection.haversineM
 import app.balise.core.detection.FreeFall
 import app.balise.core.model.AccelSample
 import app.balise.core.model.Difficulty
@@ -173,7 +174,10 @@ class RecordingEngine(
             for (segment in detection.onSample(s)) save(segment)
             settleJumps(s.timeMs)
 
-            val speedKmh = (s.speedMps ?: 0f) * 3.6
+            // Some fixes carry no speed (and emulator fixes never do): derive it from the last two positions.
+            val prev = recent.getOrNull(recent.size - 2)
+            val speedKmh = s.speedMps?.let { it * 3.6 }
+                ?: if (prev != null && s.timeMs > prev.timeMs) haversineM(prev.lat, prev.lon, s.lat, s.lon) / ((s.timeMs - prev.timeMs) / 1000.0) * 3.6 else 0.0
             if (s.timeMs - lastSpeedMs >= RecordingConfig.SPEED_BUCKET_MS) {
                 lastSpeedMs = s.timeMs
                 speeds += speedKmh
