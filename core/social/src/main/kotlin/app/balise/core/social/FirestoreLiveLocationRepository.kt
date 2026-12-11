@@ -34,6 +34,7 @@ class FirestoreLiveLocationRepository(
 
     private val live = db.collection("live")
     private val throttle = Throttle(SocialLimits.LIVE_INTERVAL_MS, now)
+    @Volatile private var sharing = false
 
     /** Only friends: a stranger who adds me to `allowed` of their doc does not show up. */
     override fun friendsPositions(): Flow<List<FriendPosition>> = auth.uidFlow().flatMapLatest { me ->
@@ -57,7 +58,8 @@ class FirestoreLiveLocationRepository(
     override suspend fun share(position: LatLon, where: String, toUids: Set<String>) {
         val me = auth.currentUser?.uid ?: return
         val allowed = toUids.filter { it != me }.sorted().take(SocialLimits.MAX_ALLOWED)
-        if (allowed.isEmpty()) return stopSharing()
+        // Empty list: delete once, not on every GPS fix.
+        if (allowed.isEmpty()) return if (sharing) stopSharing() else Unit
         if (!throttle.tryAcquire(allowed)) return
         live.document(me).set(
             mapOf(
@@ -69,10 +71,12 @@ class FirestoreLiveLocationRepository(
                 "expiresAt" to Timestamp(Date(now() + SocialLimits.LIVE_TTL_MS)),
             ),
         ).await()
+        sharing = true
     }
 
     override suspend fun stopSharing() {
         throttle.reset()
+        sharing = false
         val me = auth.currentUser?.uid ?: return
         live.document(me).delete().await()
     }
