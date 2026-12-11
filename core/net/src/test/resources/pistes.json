@@ -1,0 +1,13 @@
+{"version":0.6,"generator":"Overpass API","osm3s":{"timestamp_osm_base":"2026-12-11T12:05:59Z"},
+ "elements":[
+  {"type":"way","id":101,"bounds":{"minlat":45.57,"minlon":6.80,"maxlat":45.58,"maxlon":6.81},
+   "geometry":[{"lat":45.5800,"lon":6.8000},{"lat":45.5750,"lon":6.8050},{"lat":45.5700,"lon":6.8100}],
+   "tags":{"piste:type":"downhill","piste:difficulty":"intermediate","piste:colour":"red","piste:name":"Aiguille Rouge","name":"Ignored","ref":"12"}},
+  {"type":"way","id":102,
+   "geometry":[{"lat":45.5600,"lon":6.8000},{"lat":45.5550,"lon":6.8020}],
+   "tags":{"piste:type":"downhill","piste:difficulty":"novice","name":"Lac","piste:ref":"3"}},
+  {"type":"way","id":103,
+   "geometry":[{"lat":45.5600,"lon":6.8000},{"lat":45.5550,"lon":6.8020}],
+   "tags":{"piste:type":"downhill","piste:difficulty":"freeride"}},
+  {"type":"way","id":104,"geometry":[{"lat":45.5,"lon":6.8}],"tags":{"piste:type":"downhill"}}
+ ]}

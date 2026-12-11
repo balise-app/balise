@@ -1,0 +1,5 @@
+{"version":0.6,"elements":[
+  {"type":"way","id":1227560922,"bounds":{"minlat":45.40,"minlon":6.60,"maxlat":45.70,"maxlon":6.95},"tags":{"landuse":"winter_sports","name":"Paradiski"}},
+  {"type":"way","id":589005175,"bounds":{"minlat":45.55,"minlon":6.75,"maxlat":45.62,"maxlon":6.88},"tags":{"landuse":"winter_sports","name":"Les Arcs / Peisey-Vallandry"}},
+  {"type":"way","id":5,"tags":{"landuse":"winter_sports"}}
+]}
