@@ -62,8 +62,10 @@ dependencies {
     implementation(libs.coroutines.play.services)
     implementation(libs.play.services.location)
     implementation(libs.osmdroid)
+    implementation(libs.okhttp) // shared client for the net repositories
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
     debugImplementation(libs.compose.ui.test.manifest)
 
     testImplementation(libs.junit)

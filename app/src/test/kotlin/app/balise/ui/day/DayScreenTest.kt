@@ -38,7 +38,8 @@ class DayScreenTest {
 
     @Test fun powderToggleWritesToRepository() {
         val repo = FakeDayRepository(listOf(Fakes.dayDetail))
-        rule.setContent { BaliseTheme { DayRoute(DayViewModel(repo), { _, _ -> }, {}, PaddingValues()) } }
+        val vm = DayViewModel(repo)
+        rule.setContent { BaliseTheme { DayRoute(vm, { _, _ -> }, {}, PaddingValues()) } }
         rule.onNodeWithText("Tag powder").performClick()
         rule.onNodeWithText("Powder day").assertExists()
         assertEquals(true, repo.store.value.single().summary.powder)
