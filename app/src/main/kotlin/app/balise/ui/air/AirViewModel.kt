@@ -26,6 +26,7 @@ data class AirUi(
     val period: AirPeriod = AirPeriod.Today,
     val heroCap: String = "BIGGEST JUMP TODAY",
     val best: AirJump? = null,
+    /** Where the best jump was ("east bowl", "12 Dec"). The screen adds the height in the user's units. */
     val heroSub: String = "",
     val listCap: String = "",
     /** Top 9, biggest first. */
@@ -81,7 +82,7 @@ internal fun airUi(days: List<DayDetail>, period: AirPeriod): AirUi {
             AirPeriod.Season -> Fmt.dayMonth(it.epochDay)
             AirPeriod.BestEver -> if (season.any { s -> s.jump == it.jump }) "${Fmt.dayMonth(it.epochDay)} this season" else Fmt.dayMonthYear(it.epochDay)
         }
-        listOfNotNull("About ${Fmt.oneDecimal(it.jump.heightM)} m high", where).joinToString(", ")
+        where.orEmpty()
     } ?: "No jumps yet. Free fall of 0.2 s or more counts."
     return AirUi(
         period = period,

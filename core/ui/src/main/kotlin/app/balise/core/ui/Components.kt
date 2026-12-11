@@ -11,15 +11,19 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -53,6 +57,18 @@ fun BaliseIcon(glyph: String, modifier: Modifier = Modifier, size: Dp = 22.dp, t
     )
 }
 
+/**
+ * Body of a scrolling tab screen on the sky-tint ground. The status bar inset sits outside the scroller, so scrolled
+ * content stops at the bar instead of running under its icons; the bottom inset (floating nav) stays inside it.
+ */
+@Composable
+fun Modifier.scrollingScreen(contentPadding: PaddingValues, bottom: Dp = 16.dp): Modifier =
+    fillMaxSize().background(Balise.Ground)
+        .padding(top = contentPadding.calculateTopPadding())
+        .verticalScroll(rememberScrollState())
+        .padding(bottom = contentPadding.calculateBottomPadding())
+        .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = bottom)
+
 val CardShape = RoundedCornerShape(20.dp)
 
 /** White rounded card with the soft shadow (CARD in build.py). */
@@ -74,13 +90,16 @@ fun Bubble(glyph: String, tint: Color, iconColor: Color, size: Dp = 36.dp, iconS
     Box(modifier.size(size).background(tint, CircleShape), contentAlignment = Alignment.Center) { BaliseIcon(glyph, size = iconSize, tint = iconColor) }
 }
 
-/** Stat tile: icon, big number, small label (tile() in build.py). */
+/** Stat tile: icon, big number, small label (tile() in build.py). [compact] fits four tiles in a row: 22 sp number, 10 dp padding. */
 @Composable
-fun Tile(glyph: String, value: String, label: String, modifier: Modifier = Modifier) {
-    BaliseCard(modifier, PaddingValues(14.dp)) {
+fun Tile(glyph: String, value: String, label: String, modifier: Modifier = Modifier, compact: Boolean = false) {
+    BaliseCard(modifier, PaddingValues(if (compact) 10.dp else 14.dp)) {
         BaliseIcon(glyph, size = 20.dp, tint = Balise.Ink)
-        Text(value, style = BaliseType.num(30), color = Balise.Ink, modifier = Modifier.padding(top = 8.dp))
-        Text(label, style = BaliseType.Small)
+        val big = if (compact) 22 else 30
+        // A long value ("−2 330 ft") shrinks to fit the tile rather than wrapping.
+        Text(value, style = BaliseType.num(big), color = Balise.Ink, modifier = Modifier.padding(top = 8.dp), maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = big.sp))
+        Text(label, style = BaliseType.Small.let { if (compact) it.copy(fontSize = 11.sp) else it })
     }
 }
 
@@ -176,15 +195,16 @@ fun BaliseSwitch(checked: Boolean, onChange: (Boolean) -> Unit, label: String, m
     }
 }
 
-/** Primary dark button, 56 dp. */
+/** Primary dark button, 56 dp. [glyph] goes before the text, [trailingGlyph] after it. */
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, glyph: String? = null, color: Color = Balise.Ink) {
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, glyph: String? = null, color: Color = Balise.Ink, trailingGlyph: String? = null) {
     Row(
         modifier.fillMaxWidth().heightIn(min = 56.dp).shadow(4.dp, RoundedCornerShape(18.dp)).background(color, RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) BaliseIcon(glyph, tint = Color.White, modifier = Modifier.padding(end = 8.dp))
         Text(text, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        if (trailingGlyph != null) BaliseIcon(trailingGlyph, tint = Color.White, modifier = Modifier.padding(start = 8.dp))
     }
 }
 

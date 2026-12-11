@@ -1,5 +1,8 @@
 package app.balise.ui.run
 
+import app.balise.core.ui.scrollingScreen
+import app.balise.ui.day.LocalUnits
+import app.balise.core.model.Units
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -71,22 +74,22 @@ fun RunRoute(viewModel: RunViewModel, onBack: () -> Unit, contentPadding: Paddin
 @Composable
 fun RunScreen(state: RunUi, onBack: () -> Unit, contentPadding: PaddingValues, modifier: Modifier = Modifier, zone: ZoneId = ZoneId.systemDefault()) {
     Column(
-        modifier.fillMaxSize().background(Balise.Ground).verticalScroll(rememberScrollState())
-            .padding(contentPadding).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp),
+        modifier.scrollingScreen(contentPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        val u = LocalUnits.current
         val run = state.run
         Header(state, run, zone, onBack)
         if (run == null) return@Column
         MapCard(state, run.piste.difficulty)
-        SpeedCard(state.speedProfile, run)
+        SpeedCard(state.speedProfile, run, u)
         EqualRow {
-            Tile(Sym.TrendingDown, Fmt.drop(run.verticalM), "vertical", Modifier.weight(1f))
-            Tile(Sym.Route, "${Fmt.oneDecimal(run.distanceM / 1000)} km", "distance", Modifier.weight(1f))
-            Tile(Sym.Speed, Fmt.int(run.avgSpeedKmh), "km/h avg", Modifier.weight(1f))
+            Tile(Sym.TrendingDown, Fmt.drop(run.verticalM, u), "vertical", Modifier.weight(1f))
+            Tile(Sym.Route, "${Fmt.dist(run.distanceM / 1000, u)} ${Fmt.distUnit(u)}", "distance", Modifier.weight(1f))
+            Tile(Sym.Speed, Fmt.speed(run.avgSpeedKmh, u), "${Fmt.speedUnit(u)} avg", Modifier.weight(1f))
         }
         EqualRow {
-            Tile(Sym.Bolt, Fmt.int(run.topSpeedKmh), "km/h top", Modifier.weight(1f))
+            Tile(Sym.Bolt, Fmt.speed(run.topSpeedKmh, u), "${Fmt.speedUnit(u)} top", Modifier.weight(1f))
             Tile(Sym.FlightTakeoff, state.jumps.size.toString(), "jumps", Modifier.weight(1f))
             Tile(Sym.Timer, Fmt.minutesSeconds(run.endMs - run.startMs), "min", Modifier.weight(1f))
         }
@@ -122,7 +125,16 @@ private fun MapCard(state: RunUi, difficulty: Difficulty) {
     val mapState = remember { RunMapState() }
     val shape = RoundedCornerShape(22.dp)
     Box(Modifier.fillMaxWidth().height(226.dp).shadow(6.dp, shape, ambientColor = Color(0x1A102A4A), spotColor = Color(0x1A102A4A)).clip(shape).background(Color(0xFFDDE7EE))) {
-        RunMap(state.track, state.jumps, difficulty, mapState, Modifier.semantics { contentDescription = "Map of the run with ${state.jumps.size} jump spots" })
+        // Nothing to frame (no matched piste, no jump spots): a map would show the Gulf of Guinea at zoom 15.
+        if (state.track.isEmpty() && state.jumps.isEmpty()) {
+            Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BaliseIcon(Sym.Map, size = 32.dp, tint = Balise.Muted)
+                Text("No map for this run", style = BaliseType.Title, color = Balise.Ink)
+                Text("It did not match a marked piste and had no jumps to place.", style = BaliseType.Small, textAlign = TextAlign.Center)
+            }
+            return@Box
+        }
+        RunMap(state.track, state.jumps, difficulty, mapState, Modifier.semantics { contentDescription = "Map of the run with ${Fmt.count(state.jumps.size, "jump spot")}" })
         Text(
             "© OpenStreetMap contributors, OpenSnowMap", fontSize = 10.sp, color = Color(0xFF2E3338), fontFamily = Manrope,
             modifier = Modifier.padding(8.dp).background(Color.White.copy(alpha = 0.8f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp),
@@ -139,7 +151,7 @@ private fun MapCard(state: RunUi, difficulty: Difficulty) {
 @Composable
 private fun Legend(difficulty: Difficulty, modifier: Modifier) {
     Column(
-        modifier.shadow(2.dp, RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.92f), RoundedCornerShape(12.dp)).padding(horizontal = 9.dp, vertical = 7.dp),
+        modifier.shadow(2.dp, RoundedCornerShape(12.dp)).background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 9.dp, vertical = 7.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         val off = difficulty == Difficulty.OffPiste
@@ -163,19 +175,19 @@ private fun LegendRow(text: String, swatch: androidx.compose.ui.graphics.drawsco
 }
 
 @Composable
-private fun SpeedCard(profile: List<Pair<Double, Double>>, run: RunSegment) {
+private fun SpeedCard(profile: List<Pair<Double, Double>>, run: RunSegment, u: Units) {
     val c = run.piste.difficulty.takeIf { it != Difficulty.OffPiste }?.color() ?: Balise.Ink
     BaliseCard(Modifier.fillMaxWidth(), PaddingValues(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Caption("Speed along the run", Sym.ShowChart, Modifier.weight(1f))
-            Text("Top ${Fmt.int(run.topSpeedKmh)} km/h", fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = c)
+            Text("Top ${Fmt.speed(run.topSpeedKmh, u)} ${Fmt.speedUnit(u)}", fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = c)
         }
         if (profile.size >= 2) {
             SpeedChart(profile, Modifier.fillMaxWidth().height(70.dp).padding(top = 8.dp), color = c)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text("0 km", style = BaliseType.Small.copy(fontSize = 11.sp))
+                Text("0 ${Fmt.distUnit(u)}", style = BaliseType.Small.copy(fontSize = 11.sp))
                 Text("Distance down the run", style = BaliseType.Small.copy(fontSize = 11.sp), textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-                Text("${Fmt.oneDecimal(profile.last().first)} km", style = BaliseType.Small.copy(fontSize = 11.sp))
+                Text("${Fmt.dist(profile.last().first, u)} ${Fmt.distUnit(u)}", style = BaliseType.Small.copy(fontSize = 11.sp))
             }
         } else {
             Text("The speed trace shows here once the run's track is saved.", style = BaliseType.Small, modifier = Modifier.padding(top = 8.dp))

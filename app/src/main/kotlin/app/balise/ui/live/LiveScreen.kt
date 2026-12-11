@@ -1,5 +1,8 @@
 package app.balise.ui.live
 
+import app.balise.core.ui.scrollingScreen
+import app.balise.ui.day.LocalUnits
+import app.balise.core.model.Units
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -101,9 +106,9 @@ fun LiveScreen(
     nowMs: () -> Long = System::currentTimeMillis,
 ) {
     val live = state.live
+    val u = LocalUnits.current
     Column(
-        modifier.fillMaxSize().background(Balise.Ground).verticalScroll(rememberScrollState())
-            .padding(contentPadding).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp),
+        modifier.scrollingScreen(contentPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Header(live.today?.resortName, state.sport, onSport, onOpenSettings)
@@ -114,16 +119,16 @@ fun LiveScreen(
             if (!live.hasBarometer) NoBarometerNote()
             return@Column
         }
-        Hero(live, zone, nowMs)
+        Hero(live, zone, nowMs, u)
         val today = live.today
         EqualRow {
-            Tile(Sym.Landscape, Fmt.int(today?.verticalM ?: 0.0), "m vertical", Modifier.weight(1f))
-            Tile(Sym.Speed, Fmt.int(today?.topSpeedKmh ?: 0.0), "km/h top", Modifier.weight(1f))
+            Tile(Sym.Landscape, Fmt.alt(today?.verticalM ?: 0.0, u), "${Fmt.altUnit(u)} vertical", Modifier.weight(1f))
+            Tile(Sym.Speed, Fmt.speed(today?.topSpeedKmh ?: 0.0, u), "${Fmt.speedUnit(u)} top", Modifier.weight(1f))
             Tile(Sym.FlightTakeoff, Fmt.oneDecimal(today?.airtimeTotalS ?: 0.0) + " s", "air today", Modifier.weight(1f))
         }
         if (!live.hasBarometer) NoBarometerNote()
-        if (live.altitude.size >= 2) AltitudeCard(live, zone)
-        live.lastJump?.let { LastJumpCard(it, zone, onOpenAir) }
+        if (live.altitude.size >= 2) AltitudeCard(live, zone, u)
+        live.lastJump?.let { LastJumpCard(it, zone, u, onOpenAir) }
         if (live.phase == Phase.Stopped) PrimaryButton("Start a new day", onStart, Modifier.heightIn(min = 64.dp), glyph = Sym.PlayArrow)
         else HoldToStopButton(onStop)
     }
@@ -136,7 +141,7 @@ private fun Header(resort: String?, sport: Sport, onSport: (Sport) -> Unit, onOp
             Text("BALISE", style = BaliseType.num(22, FontWeight.ExtraBold), letterSpacing = 3.sp, color = Balise.Ink, modifier = Modifier.semantics { heading() })
             if (resort != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 BaliseIcon(Sym.LocationOn, size = 16.dp, tint = Balise.Muted)
-                Text(resort, style = BaliseType.Body.copy(fontSize = 13.sp), color = Balise.Muted, maxLines = 1)
+                Text(resort, style = BaliseType.Body.copy(fontSize = 13.sp), color = Balise.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Segmented(SportOptions, sport.ordinal, { onSport(Sport.entries[it]) }, Modifier.width(206.dp).shadow(1.dp, RoundedCornerShape(16.dp)))
@@ -171,7 +176,7 @@ private fun heroColor(live: LiveState): Color = when {
 }
 
 @Composable
-private fun Hero(live: LiveState, zone: ZoneId, nowMs: () -> Long) {
+private fun Hero(live: LiveState, zone: ZoneId, nowMs: () -> Long, u: Units) {
     val bg = heroColor(live)
     val offPiste = live.phase == Phase.Run && live.piste?.difficulty == Difficulty.OffPiste
     Box(
@@ -184,19 +189,19 @@ private fun Hero(live: LiveState, zone: ZoneId, nowMs: () -> Long) {
             .padding(18.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            HeroIdentity(live)
+            HeroIdentity(live, u)
             if (live.phase != Phase.Stopped) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 // Barlow has a tall ascent: pull the big number up under its caption, as in the mockup
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy((-18).dp)) {
                     Text("SPEED NOW", style = BaliseType.Cap, color = Color.White.copy(alpha = 0.85f))
                     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics(mergeDescendants = true) {}) {
-                        Text(Fmt.int(live.speedKmh), style = BaliseType.num(104, FontWeight.ExtraBold).copy(lineHeight = 78.sp, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Bottom, LineHeightStyle.Trim.Both)), color = Color.White)
-                        Text("km/h", style = BaliseType.num(24), color = Color.White.copy(alpha = 0.9f), modifier = Modifier.padding(start = 6.dp, bottom = 10.dp))
+                        Text(Fmt.speed(live.speedKmh, u), style = BaliseType.num(104, FontWeight.ExtraBold).copy(lineHeight = 78.sp, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Bottom, LineHeightStyle.Trim.Both)), color = Color.White)
+                        Text(Fmt.speedUnit(u), style = BaliseType.num(24), color = Color.White.copy(alpha = 0.9f), modifier = Modifier.padding(start = 6.dp, bottom = 10.dp))
                     }
                 }
-                Box(Modifier.size(110.dp, 54.dp)) {
-                    Sparkline(live.recentSpeedsKmh, Modifier.fillMaxWidth().height(40.dp))
-                    Text("LAST 30 S", fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White, modifier = Modifier.align(Alignment.BottomEnd))
+                Column(Modifier.width(110.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Sparkline(live.recentSpeedsKmh, Modifier.fillMaxWidth().height(34.dp))
+                    Text("LAST 30 S", fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White)
                 }
             }
         }
@@ -205,7 +210,7 @@ private fun Hero(live: LiveState, zone: ZoneId, nowMs: () -> Long) {
 }
 
 @Composable
-private fun HeroIdentity(live: LiveState) {
+private fun HeroIdentity(live: LiveState, u: Units) {
     val white = Color.White
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         val piste = live.piste
@@ -213,7 +218,7 @@ private fun HeroIdentity(live: LiveState) {
             live.phase == Phase.Stopped -> {
                 Box(Modifier.size(72.dp).background(white.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) { BaliseIcon(Sym.CheckCircle, size = 40.dp, tint = white, filled = true) }
                 val t = live.today
-                HeroText("DAY SAVED", if (t == null) "Day saved" else "${t.runs} runs, ${Fmt.int(t.verticalM)} m", "Find it in the Day tab")
+                HeroText("DAY SAVED", if (t == null) "Day saved" else "${Fmt.count(t.runs, "run")}, ${Fmt.alt(t.verticalM, u)} ${Fmt.altUnit(u)}", "Find it in the Day tab")
             }
             live.phase == Phase.Idle -> {
                 Box(Modifier.size(72.dp).background(white.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) { BaliseIcon(Sym.RadioButtonChecked, size = 40.dp, tint = white) }
@@ -221,7 +226,7 @@ private fun HeroIdentity(live: LiveState) {
             }
             live.phase == Phase.Lift -> {
                 Box(Modifier.size(72.dp).background(white.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) { BaliseIcon(Sym.GondolaLift, size = 40.dp, tint = Balise.LiftBright) }
-                HeroText("UP FOR RUN ${live.runNumber + 1}", live.liftName ?: "Lift", live.liftRemainingM?.let { "+${Fmt.int(it)} m to go" })
+                HeroText("UP FOR RUN ${live.runNumber + 1}", live.liftName ?: "Lift", live.liftRemainingM?.let { "+${Fmt.alt(it, u)} ${Fmt.altUnit(u)} to go" })
             }
             piste == null || piste.difficulty == Difficulty.OffPiste -> {
                 Box(
@@ -247,7 +252,8 @@ private fun HeroIdentity(live: LiveState) {
 private fun HeroText(cap: String, title: String, sub: String?, verified: Boolean = false) {
     Column(Modifier.padding(end = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // end padding keeps the caption clear of the REC chip in the top corner
-        Text(cap, style = BaliseType.Cap, color = Color.White, modifier = Modifier.padding(end = 112.dp))
+        // 28 dp tall like the chip, so a two-line title below never runs under it
+        Text(cap, style = BaliseType.Cap, color = Color.White, modifier = Modifier.padding(end = 112.dp).heightIn(min = 28.dp).wrapContentHeight(Alignment.CenterVertically))
         Text(title, style = BaliseType.num(30), color = Color.White, maxLines = 2)
         if (sub != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (verified) BaliseIcon(Sym.Verified, size = 16.dp, tint = Color.White, filled = true)
@@ -279,12 +285,12 @@ private fun RecChip(startedAtMs: Long?, saved: Boolean, savedMs: Long?, nowMs: (
 }
 
 @Composable
-private fun AltitudeCard(live: LiveState, zone: ZoneId) {
+private fun AltitudeCard(live: LiveState, zone: ZoneId, u: Units) {
     val recording = live.phase == Phase.Run || live.phase == Phase.Lift
     BaliseCard(padding = PaddingValues(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Caption("Altitude today", Sym.Terrain, Modifier.weight(1f))
-            live.altitudeM?.let { Text("${Fmt.int(it)} m now", fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Balise.Ink) }
+            live.altitudeM?.let { Text("${Fmt.alt(it, u)} ${Fmt.altUnit(u)} now", fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Balise.Ink) }
         }
         Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             AltitudeChart(live.altitude, live = recording, modifier = Modifier.fillMaxWidth().height(64.dp))
@@ -299,14 +305,14 @@ private fun AltitudeCard(live: LiveState, zone: ZoneId) {
 }
 
 @Composable
-private fun LastJumpCard(jump: Jump, zone: ZoneId, onOpenAir: () -> Unit) {
+private fun LastJumpCard(jump: Jump, zone: ZoneId, u: Units, onOpenAir: () -> Unit) {
     val c = jump.difficulty.color()
     BaliseCard(Modifier.fillMaxWidth().heightIn(min = 64.dp), PaddingValues(horizontal = 14.dp, vertical = 10.dp), onClick = onOpenAir) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Bubble(Sym.FlightTakeoff, c.copy(alpha = 0.14f), c, size = 40.dp, iconSize = 22.dp)
             Column(Modifier.weight(1f)) {
                 Text("Last jump ${Fmt.twoDecimals(jump.airtimeS)} s", style = BaliseType.Title, color = Balise.Ink)
-                Text("About ${Fmt.oneDecimal(jump.heightM)} m high at ${Fmt.time(jump.timeMs, zone)}", style = BaliseType.Small.copy(fontSize = 13.sp))
+                Text("About ${Fmt.height(jump.heightM, u)} ${Fmt.altUnit(u)} high at ${Fmt.time(jump.timeMs, zone)}", style = BaliseType.Small.copy(fontSize = 13.sp))
             }
             BaliseIcon(Sym.ChevronRight, size = 24.dp, tint = Balise.Muted)
         }

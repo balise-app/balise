@@ -1,5 +1,8 @@
 package app.balise.ui.air
 
+import app.balise.core.ui.scrollingScreen
+import app.balise.ui.day.LocalUnits
+import app.balise.core.model.Units
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,12 +63,12 @@ fun AirRoute(viewModel: AirViewModel, contentPadding: PaddingValues, modifier: M
 
 @Composable
 fun AirScreen(state: AirUi, onPeriod: (AirPeriod) -> Unit, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
+    val u = LocalUnits.current
     Column(
-        modifier.fillMaxSize().background(Balise.Ground).verticalScroll(rememberScrollState())
-            .padding(contentPadding).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp),
+        modifier.scrollingScreen(contentPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Hero(state)
+        Hero(state, u)
         Segmented(PeriodOptions, state.period.ordinal, { onPeriod(AirPeriod.entries[it]) }, Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(16.dp)))
         if (state.jumps.isNotEmpty()) BaliseCard(Modifier.fillMaxWidth(), PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
             Caption(state.listCap, Sym.FormatListNumbered, Modifier.padding(vertical = 4.dp))
@@ -79,7 +82,7 @@ fun AirScreen(state: AirUi, onPeriod: (AirPeriod) -> Unit, contentPadding: Paddi
                 Bubble(Sym.WorkspacePremium, Balise.TintGold, Balise.Gold, size = 44.dp, iconSize = 26.dp)
                 Column(Modifier.weight(1f)) {
                     Text("Season best ${Fmt.twoDecimals(best.jump.airtimeS)} s", fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Balise.Ink)
-                    Text("${Fmt.oneDecimal(best.jump.heightM)} m high, ${Fmt.dayMonth(best.epochDay)}", style = BaliseType.Small)
+                    Text("${Fmt.height(best.jump.heightM, u)} ${Fmt.altUnit(u)} high, ${Fmt.dayMonth(best.epochDay)}", style = BaliseType.Small)
                 }
                 val gap = best.jump.airtimeS - (today?.jump?.airtimeS ?: 0.0)
                 Text(
@@ -99,7 +102,7 @@ fun AirScreen(state: AirUi, onPeriod: (AirPeriod) -> Unit, contentPadding: Paddi
 private val HeroShape = RoundedCornerShape(28.dp)
 
 @Composable
-private fun Hero(state: AirUi) {
+private fun Hero(state: AirUi, u: Units) {
     val pulse = rememberPulse()
     Row(
         Modifier.fillMaxWidth().shadow(12.dp, HeroShape, spotColor = Balise.Ink).background(Balise.Ink, HeroShape).padding(18.dp),
@@ -112,7 +115,7 @@ private fun Hero(state: AirUi) {
                 Text(Fmt.twoDecimals(best.jump.airtimeS), style = BaliseType.num(96, FontWeight.ExtraBold).copy(lineHeight = 84.sp), color = Color.White)
                 Text("s", style = BaliseType.num(26), color = Color.White.copy(alpha = 0.85f), modifier = Modifier.padding(start = 6.dp, bottom = 8.dp))
             }
-            Text(state.heroSub, style = BaliseType.Body.copy(fontSize = 13.sp), color = Color.White.copy(alpha = 0.85f))
+            Text(state.best?.let { listOf("About ${Fmt.height(it.jump.heightM, u)} ${Fmt.altUnit(u)} high", state.heroSub).filter(String::isNotEmpty).joinToString(", ") } ?: state.heroSub, style = BaliseType.Body.copy(fontSize = 13.sp), color = Color.White.copy(alpha = 0.85f))
         }
         Box(
             Modifier.size(76.dp).background(Color.White.copy(alpha = 0.1f), CircleShape).drawBehind {

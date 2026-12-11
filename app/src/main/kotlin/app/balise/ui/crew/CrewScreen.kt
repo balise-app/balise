@@ -1,5 +1,7 @@
 package app.balise.ui.crew
 
+import app.balise.ui.day.Fmt
+import app.balise.core.ui.scrollingScreen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -82,8 +84,7 @@ fun CrewScreen(
     map: @Composable (pins: List<MapPin>, selectedId: String?, onPin: (String) -> Unit) -> Unit = { p, s, o -> FriendsMap(p, s, o, Modifier.fillMaxSize()) },
 ) {
     Column(
-        modifier.fillMaxSize().background(Balise.Ground).verticalScroll(rememberScrollState())
-            .padding(contentPadding).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp),
+        modifier.scrollingScreen(contentPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (!state.signedIn) {
@@ -97,7 +98,7 @@ fun CrewScreen(
             BaliseIcon(Sym.Shield, size = 16.dp, tint = Balise.Muted)
             Text(
                 if (state.scope == BoardScope.Friends) "Today. Positions are deleted after 24 h."
-                else "Today. Only runs on this resort’s pistes count. Mock GPS and speeds over 130 km/h are left out.",
+                else "Today. Only runs on this resort’s pistes count. Mock GPS and speeds over ${Fmt.speed(130.0, state.units)} ${Fmt.speedUnit(state.units)} are left out.",
                 style = BaliseType.Small.copy(fontSize = 11.sp, lineHeight = 15.sp),
             )
         }

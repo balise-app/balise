@@ -1,5 +1,9 @@
 package app.balise.ui.snow
 
+import app.balise.core.ui.scrollingScreen
+import app.balise.ui.day.LocalUnits
+import app.balise.ui.day.Fmt
+import app.balise.core.model.Units
 import android.provider.Settings as AndroidSettings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -84,9 +88,9 @@ fun SnowScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val u = LocalUnits.current
     Column(
-        modifier.fillMaxSize().background(Balise.Ground).verticalScroll(rememberScrollState())
-            .padding(contentPadding).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp),
+        modifier.scrollingScreen(contentPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         val report = state.report
@@ -94,16 +98,16 @@ fun SnowScreen(
             report != null -> {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     BaliseIcon(Sym.LocationOn, size = 16.dp, tint = Balise.Muted)
-                    Text("${state.resort?.let { "$it, f" } ?: "F"}orecast at ${grouped(report.elevationM.roundToInt())} m", style = BaliseType.Cap)
+                    Text("${state.resort?.let { "$it, f" } ?: "F"}orecast at ${Fmt.alt(report.elevationM, u)} ${Fmt.altUnit(u)}", style = BaliseType.Cap)
                 }
-                SnowHero(report)
+                SnowHero(report, u)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Tile(Sym.Layers, report.baseCm?.let { grouped(it.roundToInt()) } ?: "–", "cm base", Modifier.weight(1f))
-                    Tile(Sym.AcUnit, grouped(report.new48hCm.roundToInt()), "cm in 48 h", Modifier.weight(1f))
-                    Tile(Sym.Thermostat, "${grouped(report.tempC.roundToInt())} °C", "air temp", Modifier.weight(1f))
-                    Tile(Sym.Air, grouped(report.windKmh.roundToInt()), "km/h wind", Modifier.weight(1f))
+                    Tile(Sym.Layers, report.baseCm?.let { Fmt.snow(it, u) } ?: "–", "${Fmt.snowUnit(u)} base", Modifier.weight(1f), compact = true)
+                    Tile(Sym.AcUnit, Fmt.snow(report.new48hCm, u), "${Fmt.snowUnit(u)} new, 48 h", Modifier.weight(1f), compact = true)
+                    Tile(Sym.Thermostat, "${Fmt.temp(report.tempC, u)}${Fmt.tempUnit(u)}", "air temp", Modifier.weight(1f), compact = true)
+                    Tile(Sym.Air, Fmt.speed(report.windKmh, u), "${Fmt.speedUnit(u)} wind", Modifier.weight(1f), compact = true)
                 }
-                ForecastCard(report.forecast, state.selectedDay, onSelectDay)
+                ForecastCard(report.forecast, state.selectedDay, u, onSelectDay)
             }
             state.loading -> BaliseCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -136,7 +140,7 @@ private val Flakes = listOf( // left fraction, size dp, alpha, fall seconds, del
 )
 
 @Composable
-private fun SnowHero(report: SnowReport) {
+private fun SnowHero(report: SnowReport, u: Units) {
     val reduced = rememberReducedMotion()
     val shape = RoundedCornerShape(28.dp)
     val snowing = if (reduced) null else rememberInfiniteTransition(label = "snow").animateFloat(
@@ -163,7 +167,7 @@ private fun SnowHero(report: SnowReport) {
                 BaliseIcon(Sym.WeatherSnowy, size = 18.dp, tint = Color.White)
                 Text("NEW SNOW IN 24 H", style = BaliseType.Cap.copy(color = Color.White.copy(alpha = 0.85f)))
             }
-            Text("${grouped(report.new24hCm.roundToInt())} cm", style = BaliseType.num(92, FontWeight.ExtraBold).copy(lineHeight = 80.sp), color = Color.White, maxLines = 1, softWrap = false)
+            Text("${Fmt.snow(report.new24hCm, u)} ${Fmt.snowUnit(u)}", style = BaliseType.num(92, FontWeight.ExtraBold).copy(lineHeight = 80.sp), color = Color.White, maxLines = 1, softWrap = false)
             if (report.isPowderDay) Row(
                 Modifier.background(Color.White, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -176,7 +180,7 @@ private fun SnowHero(report: SnowReport) {
                 LegendItem(Color.White.copy(alpha = 0.45f), "day before")
             }
         }
-        SnowGauge(report.new24hCm, report.previous24hCm, reduced)
+        SnowGauge(report.new24hCm, report.previous24hCm, reduced, u)
     }
 }
 
@@ -190,14 +194,14 @@ private fun LegendItem(color: Color, label: String) {
 
 /** 0–40 cm gauge, the mockup's 76 × 150 SVG: day-before band at the bottom, last 24 h stacked on top. */
 @Composable
-private fun SnowGauge(new24hCm: Double, previousCm: Double, reduced: Boolean) {
+private fun SnowGauge(new24hCm: Double, previousCm: Double, reduced: Boolean, units: Units) {
     val grow = remember { Animatable(if (reduced) 1f else 0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, tween(1000)) }
     val measurer = rememberTextMeasurer()
     val label = TextStyle(fontFamily = Manrope, fontSize = 10.sp, color = Color.White)
     Box(
         Modifier.size(76.dp, 150.dp)
-            .semantics { contentDescription = "Snow gauge in cm: ${new24hCm.roundToInt()} cm in the last 24 hours on top of ${previousCm.roundToInt()} cm from the day before" }
+            .semantics { contentDescription = "Snow gauge in ${Fmt.snowUnit(units)}: ${Fmt.snow(new24hCm, units)} ${Fmt.snowUnit(units)} in the last 24 hours on top of ${Fmt.snow(previousCm, units)} ${Fmt.snowUnit(units)} from the day before" }
             .drawBehind {
                 val u = 1.dp.toPx()
                 val perCm = 3.2f * u
@@ -212,7 +216,7 @@ private fun SnowGauge(new24hCm: Double, previousCm: Double, reduced: Boolean) {
                     val y = (146 - 32 * i) * u
                     drawLine(Color.White, Offset(36 * u, y), Offset(44 * u, y), 2 * u)
                 }
-                listOf(0 to "0", 2 to "20", 4 to "40 cm").forEach { (i, s) ->
+                listOf(0 to "0", 2 to Fmt.snow(20.0, units), 4 to "${Fmt.snow(40.0, units)} ${Fmt.snowUnit(units)}").forEach { (i, s) ->
                     val m = measurer.measure(s, label)
                     drawText(m, topLeft = Offset(47 * u, (146 - 32 * i) * u - m.size.height / 2f))
                 }
@@ -221,7 +225,7 @@ private fun SnowGauge(new24hCm: Double, previousCm: Double, reduced: Boolean) {
 }
 
 @Composable
-private fun ForecastCard(days: List<SnowDay>, selected: Int, onSelect: (Int) -> Unit) {
+private fun ForecastCard(days: List<SnowDay>, selected: Int, u: Units, onSelect: (Int) -> Unit) {
     BaliseCard(Modifier.fillMaxWidth(), PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
         Caption("New snow, next 7 days", Sym.CalendarMonth)
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -234,25 +238,25 @@ private fun ForecastCard(days: List<SnowDay>, selected: Int, onSelect: (Int) -> 
                     Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
                         .background(if (on) Balise.TintBlue else Color.Transparent)
                         .selectable(on, role = Role.Tab) { onSelect(i) }
-                        .semantics(mergeDescendants = true) { contentDescription = "${date.dayOfWeek.getDisplayName(DateStyle.FULL, Locale.ENGLISH)}, $cm cm" }
+                        .semantics(mergeDescendants = true) { contentDescription = "${date.dayOfWeek.getDisplayName(DateStyle.FULL, Locale.ENGLISH)}, ${Fmt.snow(d.snowCm, u)} ${Fmt.snowUnit(u)}" }
                         .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(date.dayOfWeek.getDisplayName(DateStyle.SHORT, Locale.ENGLISH).uppercase(), color = Balise.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     BaliseIcon(if (cm > 0) Sym.WeatherSnowy else Sym.Sunny, size = 24.dp, tint = c, filled = true)
-                    Text("$cm", style = BaliseType.num(18, FontWeight.ExtraBold), color = c)
+                    Text(Fmt.snow(d.snowCm, u), style = BaliseType.num(18, FontWeight.ExtraBold), color = c)
                 }
             }
         }
-        days.getOrNull(selected)?.let { Text(forecastDetail(it), color = Balise.Ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-        Text("cm of new snow per day. Blue means 10 cm or more. Data from Open-Meteo.", style = BaliseType.Small.copy(fontSize = 11.sp), modifier = Modifier.padding(top = 6.dp))
+        days.getOrNull(selected)?.let { Text(forecastDetail(it, u), color = Balise.Ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+        Text("New snow in ${Fmt.snowUnit(u)} per day. Blue means ${Fmt.snow(10.0, u)} ${Fmt.snowUnit(u)} or more. Data from Open-Meteo.", style = BaliseType.Small.copy(fontSize = 11.sp), modifier = Modifier.padding(top = 6.dp))
     }
 }
 
-internal fun forecastDetail(d: SnowDay): String {
+internal fun forecastDetail(d: SnowDay, u: Units = Units.Metric): String {
     val day = LocalDate.ofEpochDay(d.dateEpochDay).dayOfWeek.getDisplayName(DateStyle.FULL, Locale.ENGLISH)
     val cm = d.snowCm.roundToInt()
-    return "$day: " + if (cm > 0) "$cm cm of new snow expected" + (if (cm >= 10) ", a powder day" else "") else "no new snow expected"
+    return "$day: " + if (cm > 0) "${Fmt.snow(d.snowCm, u)} ${Fmt.snowUnit(u)} of new snow expected" + (if (cm >= 10) ", a powder day" else "") else "no new snow expected"
 }
 
 @Composable
