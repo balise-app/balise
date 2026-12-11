@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /** Shown from Settings and the Play listing. Hosted outside the app. */
-const val PRIVACY_POLICY_URL = "https://axpico.github.io/balise/privacy.html"
+const val PRIVACY_POLICY_URL = "https://balise-app.github.io/balise/privacy.html"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
