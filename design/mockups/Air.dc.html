@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Balise — airtime</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&amp;display=block" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F1B2A}a:hover{color:#000}
+.i{font-family:'Material Symbols Rounded';font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-feature-settings:'liga'}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.8);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(260px)}}
+button,a{transition:transform .12s ease,box-shadow .12s ease,background .2s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:active,a:active{transform:scale(.97)}
+.col>*{animation:rise .45s ease both}.col>*:nth-child(2){animation-delay:.05s}.col>*:nth-child(3){animation-delay:.1s}.col>*:nth-child(4){animation-delay:.15s}.col>*:nth-child(5){animation-delay:.2s}.col>*:nth-child(n+6){animation-delay:.25s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #EAF1F7; color: #0F1B2A; font-family: Manrope, sans-serif; box-sizing: border-box">
+<div class="col" style="padding: 20px 16px 0 16px; display: flex; flex-direction: column; gap: 14px">
+
+<div style="border-radius: 28px; padding: 18px; background: #0F1B2A; color: #fff; box-shadow: 0 12px 28px rgba(15,27,42,0.3); display: flex; align-items: center; gap: 16px">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; opacity: 0.75">{{heroCap}}</span>
+    <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 96px; line-height: 0.85">{{heroVal}}</span><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; opacity: 0.85">s</span></span>
+    <span style="font-size: 13px; opacity: 0.85">{{heroSub}}</span>
+  </div>
+  <span style="position: relative; width: 76px; height: 76px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+    <span style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); animation: pulse 2.4s ease-out infinite"></span>
+    <span class="i" aria-hidden="true" style="font-size: 40px; color: #fff; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">flight_takeoff</span>
+  </span>
+</div>
+
+<div role="group" aria-label="Period" style="display: flex; gap: 4px; padding: 4px; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(16,42,74,0.08)"><sc-for list="{{periods}}" as="s" hint-placeholder-count="3"><button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="flex: 1; height: 44px; border: 0; border-radius: 12px; font: 700 14px Manrope, sans-serif; background: {{s.bg}}; color: {{s.fg}}; display: flex; align-items: center; justify-content: center; gap: 6px"><sc-if value="{{s.ic}}" hint-placeholder-val="{{ false }}"><span class="i" aria-hidden="true" style="font-size: 18px">{{s.ic}}</span></sc-if>{{s.label}}</button></sc-for></div>
+
+<div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 10px 14px; display: flex; flex-direction: column">
+  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #51606F; padding: 4px 0 4px"><span class="i" aria-hidden="true" style="font-size: 18px; color: #51606F; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">format_list_numbered</span>{{listCap}}</span>
+  <div style="display: grid; grid-template-columns: 14px 40px minmax(0, 1fr) 58px; gap: 10px; font-size: 11px; color: #51606F; padding-bottom: 2px">
+    <span></span><span>Air, s</span>
+    <span style="display: flex; align-items: center; gap: 4px">Piste color, or<span style="width: 8px; height: 8px; border-radius: 50%; background: #8A9096; margin-left: 2px"></span>off-piste</span>
+    <span style="text-align: right">Height</span>
+  </div>
+  <sc-for list="{{jumps}}" as="j" hint-placeholder-count="9">
+    <div style="display: grid; grid-template-columns: 14px 40px minmax(0, 1fr) 58px; align-items: center; gap: 10px; height: 31px">
+      <span style="width: 12px; height: 12px; border-radius: 50%; background: {{j.c}}"></span>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px">{{j.t}}</span>
+      <span style="height: 10px; border-radius: 5px; background: #EAF1F7; overflow: hidden"><span style="display: block; height: 10px; border-radius: 5px; width: {{j.w}}; background: {{j.c}}; transform-origin: left; animation: grow .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: {{j.delay}}"></span></span>
+      <span style="font-size: 12px; text-align: right; color: #51606F">{{j.h}}</span>
+    </div>
+  </sc-for>
+</div>
+
+<sc-if value="{{showBest}}" hint-placeholder-val="{{ true }}">
+<div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+  <span style="width: 44px; height: 44px; border-radius: 50%; background: #FBF1D6; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="i" aria-hidden="true" style="font-size: 26px; color: #B08A00; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">workspace_premium</span></span>
+  <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 14px">Season best 1.32 s</span><span style="font-size: 12px; color: #51606F">2.1 m high, 23 Jan</span></span>
+  <span style="font-size: 12px; font-weight: 800; color: #1E8C45; background: #E3F3E8; border-radius: 10px; padding: 4px 8px">0.38 s to beat it</span>
+</div>
+</sc-if>
+
+<div style="display: flex; gap: 10px; align-items: center; padding: 0 4px">
+  <span class="i" aria-hidden="true" style="font-size: 20px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">info</span>
+  <span style="font-size: 12px; line-height: 1.4; color: #51606F">Height is estimated from airtime and checked by the barometer. Phones without one show airtime only.</span>
+</div>
+
+</div>
+<nav aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 12px; height: 68px; background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); border-radius: 24px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))"><a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">radio_button_checked</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">LIVE</span></a><a href="Day.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">calendar_month</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">DAY</span></a><a href="Air.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #0F1B2A"><span style="width: 56px; height: 30px; border-radius: 15px; background: #DCE8F5; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">flight_takeoff</span></span><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.5px">AIR</span></a><a href="Snow.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">ac_unit</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">SNOW</span></a><a href="Crew.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">group</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">CREW</span></a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { period: 'Today' }; }
+  renderVals() {
+    const seg = (labels, key, icons) => labels.map((label, i) => {
+      const on = this.state[key] === label;
+      return { label, on, ic: icons ? icons[i] : '', bg: on ? '#0F1B2A' : 'transparent', fg: on ? '#fff' : '#0F1B2A', pick: () => this.setState({ [key]: label }) };
+    });
+    const P = { green: '#1E8C45', blue: '#1F5FBF', red: '#D7262E', black: '#111', free: '#8A9096' };
+    const sets = {
+      Today: { cap: 'BIGGEST JUMP TODAY', sub: 'About 1.1 m high, east bowl', list: '9 JUMPS, 4.1 S IN THE AIR',
+        raw: [[0.94, 'free'], [0.62, 'red'], [0.55, 'free'], [0.48, 'red'], [0.41, 'free'], [0.33, 'blue'], [0.29, 'free'], [0.26, 'blue'], [0.22, 'blue']] },
+      Season: { cap: 'BIGGEST JUMP THIS SEASON', sub: 'About 2.1 m high, 23 Jan', list: 'TOP 9 OF 41 JUMPS',
+        raw: [[1.32, 'free'], [1.18, 'free'], [1.05, 'red'], [0.98, 'free'], [0.94, 'free'], [0.91, 'black'], [0.88, 'red'], [0.80, 'blue'], [0.77, 'green']] },
+      'Best ever': { cap: 'BIGGEST JUMP EVER', sub: 'About 2.1 m high, 23 Jan this season', list: 'TOP 9 OF 118 JUMPS',
+        raw: [[1.32, 'free'], [1.27, 'free'], [1.18, 'free'], [1.12, 'black'], [1.05, 'red'], [1.01, 'free'], [0.98, 'free'], [0.95, 'red'], [0.94, 'free']] }
+    };
+    const set = sets[this.state.period];
+    const top = set.raw[0][0];
+    // height = g*t^2/8 for a symmetric flight
+    const jumps = set.raw.map(([t, d], i) => ({ t: t.toFixed(2), w: Math.round(t / top * 100) + '%', c: P[d], h: '~' + (9.81 * t * t / 8).toFixed(1) + ' m', delay: (0.1 + i * 0.05).toFixed(2) + 's' }));
+    return { jumps, periods: seg(['Today', 'Season', 'Best ever'], 'period'), heroCap: set.cap, heroSub: set.sub, heroVal: top.toFixed(2), listCap: set.list, showBest: this.state.period === 'Today' };
+  }
+}
+</script>
+</body>
+</html>

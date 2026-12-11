@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Balise — run detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&amp;display=block" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F1B2A}a:hover{color:#000}
+.i{font-family:'Material Symbols Rounded';font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-feature-settings:'liga'}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.8);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(260px)}}
+button,a{transition:transform .12s ease,box-shadow .12s ease,background .2s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:active,a:active{transform:scale(.97)}
+.col>*{animation:rise .45s ease both}.col>*:nth-child(2){animation-delay:.05s}.col>*:nth-child(3){animation-delay:.1s}.col>*:nth-child(4){animation-delay:.15s}.col>*:nth-child(5){animation-delay:.2s}.col>*:nth-child(n+6){animation-delay:.25s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #EAF1F7; color: #0F1B2A; font-family: Manrope, sans-serif; box-sizing: border-box">
+<div class="col" style="padding: 20px 16px 0 16px; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+  <a href="Day.dc.html" aria-label="Back to day" style="width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(16,42,74,0.12); display: flex; align-items: center; justify-content: center; text-decoration: none"><span class="i" aria-hidden="true" style="font-size: 22px; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">arrow_back</span></a>
+  <span style="width: 52px; height: 52px; border-radius: 50%; background: #D7262E; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px; box-shadow: 0 6px 14px rgba(215,38,46,0.35); flex-shrink: 0">12</span>
+  <div style="display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Piste 12</h1>
+    <span style="font-size: 13px; color: #51606F">Red, run 2 of 6, 09:31–09:36</span>
+  </div>
+</div>
+
+<div style="position: relative; height: 226px; border-radius: 22px; overflow: hidden; background: #DDE7EE; box-shadow: 0 6px 18px rgba(16,42,74,0.1)">
+  <svg width="358" height="226" viewBox="0 0 358 300" preserveAspectRatio="none" role="img" aria-label="Map of the run on Piste 12, with two jump spots" style="display: block">
+    <g fill="none" stroke="#C3D0DA" stroke-width="1.5">
+      <path d="M-10 60 C60 40 140 80 210 50 S320 30 370 45"/><path d="M-10 120 C70 100 150 140 220 110 S320 95 370 110"/>
+      <path d="M-10 180 C80 165 160 200 230 170 S320 160 370 175"/><path d="M-10 240 C90 228 170 262 240 232 S320 225 370 240"/>
+    </g>
+    <path d="M40 10 C60 90 30 170 70 300" fill="none" stroke="#1E8C45" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+    <path d="M310 10 C290 100 320 200 280 300" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+    <path d="M215 0 L125 300" fill="none" stroke="#B08A00" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M160 14 C200 60 140 90 185 130 S230 190 180 230 S160 262 200 284" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    <path d="M160 14 C200 60 140 90 185 130 S230 190 180 230 S160 262 200 284" fill="none" stroke="#D7262E" stroke-width="6" stroke-linecap="round" stroke-dasharray="1200" style="animation: draw 1.8s ease-out both"/>
+    <ellipse cx="160" cy="14" rx="7" ry="9.3" fill="#fff" stroke="#0F1B2A" stroke-width="3"/>
+    <ellipse cx="200" cy="284" rx="7" ry="9.3" fill="#0F1B2A"/>
+  </svg>
+  <span style="position: absolute; left: 196px; top: 86px; display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 12px; padding: 4px 8px; font-size: 12px; font-weight: 700; box-shadow: 0 3px 8px rgba(16,42,74,0.2)"><span class="i" aria-hidden="true" style="font-size: 16px; color: #D7262E; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">flight_takeoff</span>0.48 s</span>
+  <span style="position: absolute; left: 192px; top: 160px; display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 12px; padding: 4px 8px; font-size: 12px; font-weight: 700; box-shadow: 0 3px 8px rgba(16,42,74,0.2)"><span class="i" aria-hidden="true" style="font-size: 16px; color: #D7262E; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">flight_takeoff</span>0.62 s</span>
+  <button aria-label="Center map" style="position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(16,42,74,0.2); display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">my_location</span></button>
+  <span style="position: absolute; left: 8px; top: 6px; font-size: 10px; color: #2E3338; background: rgba(255,255,255,0.8); padding: 1px 4px; border-radius: 4px">© OSM, OpenSnowMap</span>
+  <span style="position: absolute; display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 10px; padding: 2px 7px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(16,42,74,0.18); left: 174px; top: 2px">Start</span>
+  <span style="position: absolute; display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 10px; padding: 2px 7px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(16,42,74,0.18); left: 214px; top: 192px; background: #0F1B2A; color: #fff">End</span>
+  <div style="position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; border-radius: 12px; background: rgba(255,255,255,0.92); box-shadow: 0 2px 6px rgba(16,42,74,0.15); font-size: 11px; font-weight: 700">
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 4px; border-radius: 2px; background: #D7262E"></span>Your run</span>
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; border-top: 2px dashed #B08A00"></span>Lift</span>
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(30,140,69,0.5) 50%, rgba(17,17,17,0.35) 50%)"></span>Other pistes, by color</span>
+  </div>
+</div>
+
+<div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 14px; display: flex; flex-direction: column; gap: 8px">
+  <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #51606F"><span class="i" aria-hidden="true" style="font-size: 18px; color: #51606F; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">show_chart</span>SPEED ALONG THE RUN</span><span style="font-size: 13px; font-weight: 800; color: #D7262E">Top 64 km/h</span></div>
+  <svg width="326" height="70" viewBox="0 0 326 70" role="img" aria-label="Speed graph: peak 64 km/h about two thirds down the run">
+    <polygon points="0,70 0,60 30,44 60,36 90,40 120,22 150,30 180,18 205,8 235,14 265,30 295,38 326,58 326,70" fill="#D7262E" opacity="0.12"/>
+    <polyline points="0,60 30,44 60,36 90,40 120,22 150,30 180,18 205,8 235,14 265,30 295,38 326,58" fill="none" stroke="#D7262E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1200" style="animation: draw 1.4s ease-out .3s both"/>
+    <circle cx="205" cy="8" r="5" fill="#D7262E" stroke="#fff" stroke-width="2"/>
+  </svg>
+  <div style="display: flex; justify-content: space-between; font-size: 11px; color: #51606F"><span>0 km</span><span>Distance down the run</span><span>2.9 km</span></div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+  <div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EAF1F7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="i" aria-hidden="true" style="font-size: 18px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">trending_down</span></span><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">−710 m</span><span style="font-size: 12px; color: #51606F">vertical</span></div>
+  <div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EAF1F7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="i" aria-hidden="true" style="font-size: 18px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">route</span></span><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">2.9 km</span><span style="font-size: 12px; color: #51606F">distance</span></div>
+  <div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EAF1F7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="i" aria-hidden="true" style="font-size: 18px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">speed</span></span><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">33</span><span style="font-size: 12px; color: #51606F">km/h avg</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+  <div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EAF1F7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="i" aria-hidden="true" style="font-size: 18px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">bolt</span></span><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">64</span><span style="font-size: 12px; color: #51606F">km/h top</span></div>
+  <div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EAF1F7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="i" aria-hidden="true" style="font-size: 18px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">flight_takeoff</span></span><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">2</span><span style="font-size: 12px; color: #51606F">jumps</span></div>
+  <div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EAF1F7; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="i" aria-hidden="true" style="font-size: 18px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">timer</span></span><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">5:12</span><span style="font-size: 12px; color: #51606F">min</span></div>
+</div>
+
+</div>
+<nav aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 12px; height: 68px; background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); border-radius: 24px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))"><a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">radio_button_checked</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">LIVE</span></a><a href="Day.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #0F1B2A"><span style="width: 56px; height: 30px; border-radius: 15px; background: #DCE8F5; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">calendar_month</span></span><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.5px">DAY</span></a><a href="Air.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">flight_takeoff</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">AIR</span></a><a href="Snow.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">ac_unit</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">SNOW</span></a><a href="Crew.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">group</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">CREW</span></a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

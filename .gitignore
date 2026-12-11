@@ -1,0 +1,17 @@
+design/qa/node_modules/
+design/qa/package-lock.json
+
+# Android / Gradle
+build/
+.gradle/
+.kotlin/
+local.properties
+*.iml
+.idea/
+captures/
+
+# Secrets: Firebase config of this project, signing keys
+app/google-services.json
+keystore.properties
+*.jks
+*.keystore

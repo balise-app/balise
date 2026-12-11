@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Balise — crew</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&amp;display=block" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F1B2A}a:hover{color:#000}
+.i{font-family:'Material Symbols Rounded';font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-feature-settings:'liga'}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.8);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(260px)}}
+button,a{transition:transform .12s ease,box-shadow .12s ease,background .2s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:active,a:active{transform:scale(.97)}
+.col>*{animation:rise .45s ease both}.col>*:nth-child(2){animation-delay:.05s}.col>*:nth-child(3){animation-delay:.1s}.col>*:nth-child(4){animation-delay:.15s}.col>*:nth-child(5){animation-delay:.2s}.col>*:nth-child(n+6){animation-delay:.25s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #EAF1F7; color: #0F1B2A; font-family: Manrope, sans-serif; box-sizing: border-box">
+<div class="col" style="padding: 20px 16px 0 16px; display: flex; flex-direction: column; gap: 14px">
+
+<div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+  <span style="width: 40px; height: 40px; border-radius: 50%; background: #E3F3E8; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="i" aria-hidden="true" style="font-size: 22px; color: #1E8C45; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">share_location</span></span>
+  <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 14px">Live location</span><span style="font-size: 12px; color: #51606F">{{shareText}}</span></span>
+  <button onClick="{{toggleShare}}" role="switch" aria-checked="{{sharing}}" aria-label="Share live location today" style="width: 66px; height: 44px; border: 5px solid transparent; background-clip: padding-box; border-radius: 22px; padding: 3px; background: {{trackBg}}; display: flex; justify-content: {{knobSide}}"><span style="width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.25)"></span></button>
+</div>
+
+<div style="position: relative; height: 205px; border-radius: 22px; overflow: hidden; background: #DDE7EE; box-shadow: 0 6px 18px rgba(16,42,74,0.1)">
+  <svg width="358" height="205" viewBox="0 0 358 170" preserveAspectRatio="none" aria-hidden="true" style="display: block">
+    <path d="M30 0 C50 60 20 120 60 170" fill="none" stroke="#1E8C45" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+    <path d="M160 0 C190 40 140 90 180 130 S170 160 190 170" fill="none" stroke="#D7262E" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+    <path d="M310 0 C290 60 320 120 290 170" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+    <path d="M245 0 L120 170" fill="none" stroke="#B08A00" stroke-width="2" stroke-dasharray="5 5"/>
+  </svg>
+  <sc-for list="{{pins}}" as="p" hint-placeholder-count="4">
+    <button onClick="{{p.pick}}" aria-label="{{p.aria}}" style="position: absolute; left: {{p.x}}; top: {{p.y}}; min-width: 44px; height: 44px; padding: 0 7px; box-sizing: border-box; border-radius: 22px; background: {{p.bg}}; color: #fff; border: 3px solid {{p.ring}}; box-shadow: 0 4px 10px rgba(16,42,74,0.3); display: flex; align-items: center; justify-content: center; font: 800 13px Manrope, sans-serif; transition: left 1.2s linear, top 1.2s linear, border-color .2s">
+      <span aria-hidden="true" style="position: absolute; inset: -3px; border-radius: 20px; border: 2px solid {{p.bg}}; animation: pulse 2s ease-out infinite; animation-delay: {{p.delay}}"></span>{{p.i}}</button>
+  </sc-for>
+  <div style="position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(255,255,255,0.95); box-shadow: 0 3px 10px rgba(16,42,74,0.18)">
+    <span class="i" aria-hidden="true" style="font-size: 20px; color: {{infoCol}}; font-variation-settings: 'FILL' 1">{{infoIc}}</span>
+    <span style="flex: 1; font-size: 12px; font-weight: 700">{{infoText}}</span>
+  </div>
+</div>
+
+<div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); padding: 12px; display: flex; flex-direction: column; gap: 10px">
+  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #51606F; padding-left: 2px"><span class="i" aria-hidden="true" style="font-size: 18px; color: #51606F; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">leaderboard</span>LEADERBOARD</span>
+  <div style="display: flex; gap: 4px; padding: 4px; background: #EAF1F7; border-radius: 14px" role="group" aria-label="Leaderboard scope">
+    <sc-for list="{{scopes}}" as="s" hint-placeholder-count="2">
+      <button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="flex: 1; height: 44px; border: 0; border-radius: 10px; font: 700 13px Manrope, sans-serif; background: {{s.bg}}; color: {{s.fg}}; display: flex; align-items: center; justify-content: center; gap: 6px"><span class="i" aria-hidden="true" style="font-size: 18px">{{s.ic}}</span>{{s.label}}</button>
+    </sc-for>
+  </div>
+  <div style="display: flex; gap: 6px" role="group" aria-label="Metric">
+    <sc-for list="{{metrics}}" as="m" hint-placeholder-count="3">
+      <button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="height: 44px; padding: 0 12px; border: 1.5px solid {{m.bd}}; border-radius: 18px; font: 700 12px Manrope, sans-serif; background: {{m.bg}}; color: {{m.fg}}; display: flex; align-items: center; gap: 4px"><span class="i" aria-hidden="true" style="font-size: 16px">{{m.ic}}</span>{{m.label}}</button>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+      <div style="display: grid; grid-template-columns: 28px 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 42px; padding: 0 6px; border-radius: 12px; background: {{r.bg}}">
+        <span aria-label="Rank {{r.rank}}" style="width: 26px; height: 26px; border-radius: 50%; background: {{r.medal}}; color: #0F1B2A; display: flex; align-items: center; justify-content: center; font: 800 13px Manrope, sans-serif">{{r.rank}}</span>
+        <span style="width: 30px; height: 30px; border-radius: 50%; background: {{r.av}}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">{{r.ini}}</span>
+        <span style="font-size: 14px; font-weight: {{r.weight}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px">{{r.val}}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+<span style="display: flex; gap: 6px; font-size: 11px; line-height: 1.4; color: #51606F; padding: 0 4px"><span class="i" aria-hidden="true" style="font-size: 16px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">shield</span>{{footnote}}</span>
+
+</div>
+<nav aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 12px; height: 68px; background: #fff; border-radius: 20px; box-shadow: 0 6px 18px rgba(16,42,74,0.08), 0 1px 3px rgba(16,42,74,0.08); border-radius: 24px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))"><a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">radio_button_checked</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">LIVE</span></a><a href="Day.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">calendar_month</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">DAY</span></a><a href="Air.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">flight_takeoff</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">AIR</span></a><a href="Snow.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #51606F"><span style="width: 56px; height: 30px; border-radius: 15px; background: transparent; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #51606F; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24">ac_unit</span></span><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.5px">SNOW</span></a><a href="Crew.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #0F1B2A"><span style="width: 56px; height: 30px; border-radius: 15px; background: #DCE8F5; display: flex; align-items: center; justify-content: center"><span class="i" aria-hidden="true" style="font-size: 22px; color: #0F1B2A; font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24">group</span></span><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.5px">CREW</span></a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sharing: true, scope: 'Friends', metric: 'Vertical', sel: null, drift: {} }; }
+  componentDidMount() {
+    // demo only: friends move a little, like live positions arriving
+    this.tick = setInterval(() => {
+      const r = () => Math.round((Math.random() - 0.5) * 14);
+      this.setState({ drift: { M: [r(), r() + 4], J: [r(), r() + 6], L: [r(), r() + 3] } });
+    }, 1200);
+  }
+  componentWillUnmount() { clearInterval(this.tick); }
+  renderVals() {
+    const st = this.state;
+    const pick = (label, key, ic) => {
+      const on = st[key] === label;
+      return { label, on, ic, bg: on ? '#0F1B2A' : 'transparent', fg: on ? '#fff' : '#0F1B2A', bd: on ? '#0F1B2A' : '#C3D0DA', pick: () => this.setState({ [key]: label }) };
+    };
+    const data = {
+      Friends: { Vertical: [['Marta', '5 210 m'], ['You', '3 840 m'], ['Jonas', '3 300 m'], ['Léa', '2 950 m'], ['Tomás', '1 120 m']],
+        Speed: [['Jonas', '82 km/h'], ['You', '71 km/h'], ['Marta', '69 km/h'], ['Tomás', '61 km/h'], ['Léa', '58 km/h']],
+        Air: [['Léa', '1.21 s'], ['You', '0.94 s'], ['Jonas', '0.70 s'], ['Marta', '0.52 s'], ['Tomás', '0.30 s']] },
+      '[RESORT]': { Vertical: [['rider_8841', '9 870 m'], ['Marta', '5 210 m'], ['k.aster', '4 990 m'], ['You', '3 840 m'], ['nordwand', '3 610 m']],
+        Speed: [['vmax_dave', '104 km/h'], ['Jonas', '82 km/h'], ['k.aster', '79 km/h'], ['You', '71 km/h'], ['snowmo', '70 km/h']],
+        Air: [['parkrat', '1.84 s'], ['Léa', '1.21 s'], ['hopsi', '1.10 s'], ['You', '0.94 s'], ['k.aster', '0.88 s']] }
+    };
+    const medals = ['#F2C94C', '#D5DCE3', '#E6B48A'];
+    const avs = ['#1F5FBF', '#1E8C45', '#D7262E', '#5B3FC4', '#0F1B2A'];
+    const rows = data[st.scope][st.metric].map(([name, val], i) => ({
+      name, val, ini: name.slice(0, 1).toUpperCase(), av: ({ You: '#0F1B2A', Marta: '#1E8C45', Jonas: '#1F5FBF', 'Léa': '#5B3FC4', 'Tomás': '#D7262E' })[name] || '#51606F',
+      rank: String(i + 1), medal: i < 3 ? medals[i] : '#fff',
+      weight: name === 'You' ? 800 : 500, bg: name === 'You' ? '#EAF1F7' : 'transparent'
+    }));
+    const F = [
+      { id: 'M', name: 'Marta', where: 'on Piste 12', ago: 'now', x: 130, y: 34, c: '#1E8C45' },
+      { id: 'J', name: 'Jonas', where: 'on Lift 4', ago: '1 min ago', x: 34, y: 82, c: '#1F5FBF' },
+      { id: 'L', name: 'Léa', where: 'off-piste in the east bowl', ago: '3 min ago', x: 262, y: 24, c: '#5B3FC4' }
+    ];
+    const me = { id: 'You', name: 'You', where: 'on Piste 12', ago: 'now', x: 160, y: 96, c: '#0F1B2A' };
+    const list = st.sharing ? [...F, me] : [me];
+    const pins = list.map((f, i) => {
+      const d = st.drift[f.id] || [0, 0];
+      return { i: f.id, x: (f.x + d[0]) + 'px', y: (f.y + d[1]) + 'px', bg: f.c, ring: st.sel === f.id ? '#F2C200' : '#fff', delay: (i * 0.5) + 's',
+        aria: f.name + ', ' + f.where, pick: () => this.setState({ sel: f.id }) };
+    });
+    const selF = list.find((f) => f.id === st.sel);
+    return {
+      sharing: st.sharing,
+      shareText: st.sharing ? 'Shared with 3 friends until you stop the day' : 'Hidden from friends today',
+      trackBg: st.sharing ? '#1E8C45' : '#7A8B9C', knobSide: st.sharing ? 'flex-end' : 'flex-start',
+      toggleShare: () => this.setState({ sharing: !st.sharing }),
+      pins,
+      infoIc: selF ? 'person_pin_circle' : 'touch_app', infoCol: selF ? selF.c : '#51606F',
+      infoText: selF ? selF.name + ' ' + selF.where + ', ' + selF.ago : (st.sharing ? 'Tap a friend to see where they are' : 'Turn on sharing to see your friends'),
+      scopes: [pick('Friends', 'scope', 'group'), pick('[RESORT]', 'scope', 'location_on')],
+      metrics: [pick('Vertical', 'metric', 'landscape'), pick('Speed', 'metric', 'speed'), pick('Air', 'metric', 'flight_takeoff')],
+      rows,
+      footnote: st.scope === 'Friends'
+        ? 'Today. Positions are deleted after 24 h.'
+        : 'Today. Only runs on this resort\u2019s pistes count. Mock GPS and speeds over 130 km/h are left out.'
+    };
+  }
+}
+</script>
+</body>
+</html>
