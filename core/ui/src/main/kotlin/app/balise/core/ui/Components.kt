@@ -25,7 +25,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -133,7 +136,8 @@ fun Segmented(options: List<SegmentOption>, selected: Int, onSelect: (Int) -> Un
             val on = i == selected
             Row(
                 Modifier.weight(1f).heightIn(min = 44.dp)
-                    .background(if (on) Balise.Ink else Color.Transparent, RoundedCornerShape(13.dp))
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(if (on) Balise.Ink else Color.Transparent)
                     .selectable(on, role = Role.Tab) { onSelect(i) }
                     .padding(horizontal = 10.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
@@ -170,7 +174,8 @@ fun BottomNav(active: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifie
         Tab.entries.forEach { t ->
             val on = t == active
             Column(
-                Modifier.weight(1f).heightIn(min = 56.dp).selectable(on, role = Role.Tab) { onSelect(t) },
+                // No ripple: the capsule moving to the tapped tab is the feedback, and a rectangle would spill past it.
+                Modifier.weight(1f).heightIn(min = 56.dp).selectable(on, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onSelect(t) },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Box(Modifier.background(if (on) Balise.TintBlue else Color.Transparent, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 3.dp)) {
@@ -186,7 +191,7 @@ fun BottomNav(active: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifie
 @Composable
 fun BaliseSwitch(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier) {
     Box(
-        modifier.size(64.dp, 44.dp).selectable(checked, role = Role.Switch) { onChange(!checked) }.semantics { contentDescription = label },
+        modifier.size(64.dp, 44.dp).clip(RoundedCornerShape(22.dp)).selectable(checked, role = Role.Switch) { onChange(!checked) }.semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(52.dp, 32.dp).background(if (checked) Balise.Green else Balise.SwitchOff, RoundedCornerShape(16.dp)).padding(3.dp), contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart) {
@@ -212,7 +217,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun SoftButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, glyph: String? = null, content: Color = Balise.Ink) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 52.dp).background(Color.White, RoundedCornerShape(16.dp)).border(BorderStroke(1.dp, Balise.Line), RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick),
+        modifier.fillMaxWidth().heightIn(min = 52.dp).background(Color.White, RoundedCornerShape(16.dp)).border(BorderStroke(1.dp, Balise.Line), RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) BaliseIcon(glyph, tint = content, modifier = Modifier.padding(end = 8.dp))
