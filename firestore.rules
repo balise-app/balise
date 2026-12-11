@@ -1,0 +1,224 @@
+rules_version = '2';
+
+// ===============================================================
+// Balise: Firestore security rules (prototype, review before launch)
+// ===============================================================
+//
+// Assumed Data Model. Raw GPS tracks are never uploaded: only these docs exist.
+//
+// Collection: users            Doc ID: {uid}            (private: owner only)
+//   - displayName: string (required, 1..40)
+//   - nameLower:   string (required, == displayName.lower())
+//   - emailLower:  string|null (required, == auth token email, lowercased; immutable)
+//   - colour:      int (required, ARGB friend colour)
+//   - createdAt:   timestamp (required, == request.time on create; immutable)
+//
+// Subcollection: users/{uid}/friends   Doc ID: {friendUid}
+//   - name:   string (required, copied from the accepted friend request)
+//   - colour: int (required, copied from the accepted friend request)
+//   - since:  timestamp (required, == request.time)
+//   Only the owner writes, and only when a friend request between the two is accepted.
+//   The friend named in the doc id may delete it (account deletion, unfriend).
+//
+// Collection: emailIndex       Doc ID: {lowercased email}   (friend lookup by email)
+//   - uid: string (required, == creator's uid; immutable)
+//   Get by signed-in users who already know the email; list (enumeration) is denied.
+//
+// Collection: friendRequests   Doc ID: {fromUid}_{toUid}
+//   - from, to:   string (required; from == creator)
+//   - fromName:   string, fromColour: int (required, must equal the sender's users doc)
+//   - status:     'pending' | 'accepted' (only the recipient moves pending -> accepted)
+//   - toName:     string, toColour: int (set by the recipient on accept, must equal their users doc)
+//   - createdAt:  timestamp (== request.time on create)
+//
+// Collection: days             Doc ID: {uid}_{epochDay}   (one day's totals per rider)
+//   - uid: string (== auth uid), name: string (== users doc displayName)
+//   - epochDay: int (not more than 1 day ahead, not more than 400 days back)
+//   - resortId: string|null (1..100)
+//   - vertical: number 0..30000 m, topSpeed: number 0..130 km/h, bestAir: number 0..5 s
+//   - flags: list of anti-cheat flag names (<= 5, only known names)
+//   - clean: bool (== flags is empty; resort boards query clean == true)
+//   - updatedAt: timestamp (== request.time)
+//   Readable by every signed-in user: resort boards are cross-user by design.
+//
+// Collection: live             Doc ID: {uid}   (live position, opt-in per day)
+//   - lat: number -90..90, lon: number -180..180, where: string 0..80
+//   - allowed: list of uids (1..50, not containing the owner). Element types are not
+//     checkable in rules; a non-uid element only hides the doc from nobody.
+//   - updatedAt: timestamp (== request.time)
+//   - expiresAt: timestamp (request.time < expiresAt <= request.time + 25 h; TTL policy field)
+//
+// Limits must match SocialLimits in core/social.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    function hasExactly(fields) {
+      return data().keys().hasAll(fields) && data().keys().hasOnly(fields);
+    }
+
+    function inRange(v, lo, hi) {
+      return v is number && v >= lo && v <= hi;
+    }
+
+    function validString(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function profile(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function requestPath(fromUid, toUid) {
+      return /databases/$(database)/documents/friendRequests/$(fromUid + '_' + toUid);
+    }
+
+    // True when the request from -> to will be 'accepted' once this write (or batch) is applied.
+    function acceptedAfter(fromUid, toUid) {
+      return existsAfter(requestPath(fromUid, toUid)) &&
+             getAfter(requestPath(fromUid, toUid)).data.status == 'accepted';
+    }
+
+    function tokenEmailLower() {
+      return request.auth.token.get('email', null) == null ? null : request.auth.token.email.lower();
+    }
+
+    // ---------- Domain validators (used on create AND update) ----------
+    function isValidUser(d) {
+      return hasExactly(['displayName', 'nameLower', 'emailLower', 'colour', 'createdAt']) &&
+             validString(d.displayName, 1, 40) &&
+             d.nameLower == d.displayName.lower() &&
+             d.emailLower == tokenEmailLower() &&
+             d.colour is int;
+    }
+
+    function isValidFriend(d) {
+      return hasExactly(['name', 'colour', 'since']) &&
+             validString(d.name, 0, 40) &&
+             d.colour is int &&
+             d.since == request.time;
+    }
+
+    function isValidDay(dayId, d) {
+      return hasExactly(['uid', 'name', 'epochDay', 'resortId', 'vertical', 'topSpeed', 'bestAir', 'flags', 'clean', 'updatedAt']) &&
+             d.uid == request.auth.uid &&
+             d.epochDay is int &&
+             dayId == request.auth.uid + '_' + string(d.epochDay) &&
+             d.epochDay * 86400000 <= request.time.toMillis() + 86400000 &&
+             d.epochDay * 86400000 >= request.time.toMillis() - 400 * 86400000 &&
+             d.name == profile(request.auth.uid).displayName &&
+             (d.resortId == null || validString(d.resortId, 1, 100)) &&
+             inRange(d.vertical, 0, 30000) &&
+             inRange(d.topSpeed, 0, 130) &&
+             inRange(d.bestAir, 0, 5) &&
+             d.flags is list && d.flags.size() <= 5 &&
+             d.flags.hasOnly(['MockLocation', 'TooFast', 'Teleport', 'ImpossibleVertical', 'OffResort']) &&
+             d.clean == (d.flags.size() == 0) &&
+             d.updatedAt == request.time;
+    }
+
+    function isValidLive(uid, d) {
+      return hasExactly(['lat', 'lon', 'where', 'allowed', 'updatedAt', 'expiresAt']) &&
+             inRange(d.lat, -90, 90) &&
+             inRange(d.lon, -180, 180) &&
+             validString(d.where, 0, 80) &&
+             d.allowed is list && d.allowed.size() >= 1 && d.allowed.size() <= 50 &&
+             !(uid in d.allowed) &&
+             d.updatedAt == request.time &&
+             d.expiresAt is timestamp &&
+             d.expiresAt > request.time &&
+             d.expiresAt <= request.time + duration.value(25, 'h');
+    }
+
+    // ---------- users (private profile) ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(data()) && data().createdAt == request.time;
+      allow update: if isOwner(uid) && isValidUser(data()) &&
+                       data().createdAt == resource.data.createdAt &&
+                       data().emailLower == resource.data.emailLower;
+      allow delete: if isOwner(uid);
+
+      match /friends/{friendUid} {
+        allow read: if isOwner(uid);
+        // Recipient side: the same batch accepts friendRequests/{friendUid}_{uid}.
+        // Sender side: friendRequests/{uid}_{friendUid} was accepted by the friend.
+        allow create, update: if isOwner(uid) && friendUid != uid && isValidFriend(data()) && (
+          (acceptedAfter(friendUid, uid) &&
+             data().name == getAfter(requestPath(friendUid, uid)).data.fromName &&
+             data().colour == getAfter(requestPath(friendUid, uid)).data.fromColour) ||
+          (acceptedAfter(uid, friendUid) &&
+             data().name == getAfter(requestPath(uid, friendUid)).data.toName &&
+             data().colour == getAfter(requestPath(uid, friendUid)).data.toColour)
+        );
+        allow delete: if isOwner(uid) || isOwner(friendUid);
+      }
+    }
+
+    // ---------- emailIndex (lookup by exact email, no enumeration) ----------
+    match /emailIndex/{email} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+      allow create: if isAuthenticated() &&
+                       email == tokenEmailLower() &&
+                       hasExactly(['uid']) && data().uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---------- friendRequests ----------
+    match /friendRequests/{requestId} {
+      allow read: if isAuthenticated() &&
+                     (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if isAuthenticated() &&
+                       hasExactly(['from', 'to', 'fromName', 'fromColour', 'status', 'createdAt']) &&
+                       data().from == request.auth.uid &&
+                       validString(data().to, 1, 128) &&
+                       data().to != request.auth.uid &&
+                       requestId == data().from + '_' + data().to &&
+                       exists(/databases/$(database)/documents/users/$(data().to)) &&
+                       data().fromName == profile(request.auth.uid).displayName &&
+                       data().fromColour == profile(request.auth.uid).colour &&
+                       data().status == 'pending' &&
+                       data().createdAt == request.time;
+      // Only the recipient accepts, once, adding only their own name and colour.
+      allow update: if isAuthenticated() &&
+                       resource.data.to == request.auth.uid &&
+                       resource.data.status == 'pending' &&
+                       data().diff(resource.data).affectedKeys().hasOnly(['status', 'toName', 'toColour']) &&
+                       data().status == 'accepted' &&
+                       data().toName == profile(request.auth.uid).displayName &&
+                       data().toColour == profile(request.auth.uid).colour;
+      allow delete: if isAuthenticated() &&
+                       (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    // ---------- days (leaderboard totals) ----------
+    match /days/{dayId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && isValidDay(dayId, data());
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---------- live (positions for chosen friends) ----------
+    match /live/{uid} {
+      allow read: if isOwner(uid) || (isAuthenticated() && request.auth.uid in resource.data.allowed);
+      allow create, update: if isOwner(uid) && isValidLive(uid, data());
+      allow delete: if isOwner(uid);
+    }
+  }
+}
